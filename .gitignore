@@ -18,4 +18,9 @@ media/temp/*
 !media/temp/.gitkeep
 .carpulse-fase0
 .carpulse-fase1
+.carpulse-fase2
+.carpulse-fase3
+.carpulse-fase4
+.carpulse-fase5
+.carpulse-fase6
 # <<< carpulse

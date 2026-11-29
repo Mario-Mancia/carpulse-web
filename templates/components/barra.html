@@ -12,6 +12,7 @@
           <button class="btn btn-sm btn-light" type="submit">Salir</button>
         </form>
       {% else %}
+        <a class="btn btn-sm btn-outline-light" href="{% url 'account_signup' %}">Crear cuenta</a>
         <a class="btn btn-sm btn-light" href="{% url 'account_login' %}">Ingresar</a>
       {% endif %}
     </div>

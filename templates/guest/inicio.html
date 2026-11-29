@@ -5,7 +5,9 @@
   <h1 class="display-5 fw-bold">{{ nombre_plataforma }}</h1>
   <p class="lead mb-4">Monitoreo OBD2 de tu vehículo: alertas, historial y mantenimiento en un solo lugar.</p>
   {% if not user.is_authenticated %}
-    <a class="btn btn-light btn-lg" href="{% url 'account_login' %}">Ingresar</a>
+    <a class="btn btn-light btn-lg me-2" href="{% url 'account_signup' %}">Crear cuenta</a>
+    <a class="btn btn-outline-light btn-lg" href="{% url 'account_login' %}">Ingresar</a>
+    <p class="small mt-3 mb-0 opacity-75">Para crear tu cuenta necesitas la tarjeta que viene con tu dispositivo.</p>
   {% else %}
     <a class="btn btn-light btn-lg" href="{% url 'redirigir' %}">Ir a mi panel</a>
   {% endif %}

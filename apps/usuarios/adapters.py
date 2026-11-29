@@ -16,11 +16,10 @@ def _nombre_o_defecto(valor, defecto):
 
 
 class CuentaAdapter(DefaultAccountAdapter):
-    # El registro público se abre en la fase de cuentas (requiere tarjeta serial + código).
-    # >>> registro-abierto
+    # El registro es público, pero los formularios (apps/usuarios/forms/registro.py)
+    # exigen una tarjeta válida: serial + código de un solo uso.
     def is_open_for_signup(self, request):
-        return False
-    # <<< registro-abierto
+        return True
 
     def save_user(self, request, user, form, commit=True):
         datos = form.cleaned_data
@@ -48,10 +47,8 @@ class CuentaAdapter(DefaultAccountAdapter):
 
 
 class SocialAdapter(DefaultSocialAccountAdapter):
-    # >>> registro-social-abierto
     def is_open_for_signup(self, request, sociallogin):
-        return False
-    # <<< registro-social-abierto
+        return True
 
     def populate_user(self, request, sociallogin, data):
         usuario = sociallogin.user

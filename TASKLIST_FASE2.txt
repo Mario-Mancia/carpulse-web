@@ -1,0 +1,72 @@
+TASKLIST_FASE2.txt — CarPulse · Fase 2 (cuentas de cliente y Google)
+=================================================================
+El script solo creó y editó archivos (no ejecutó Python ni Django).
+Los comandos van en tu entorno de Windows, con el entorno virtual activado.
+
+Qué trae esta fase
+------------------
+- /cuenta/signup/ ahora es el registro de clientes: correo + contraseña + nombres + apellidos +
+  teléfono (opcional) + serial y código de la tarjeta. La tarjeta se vincula a la cuenta en el
+  mismo paso (un solo uso). Sin tarjeta válida no se crea la cuenta.
+- El correo debe confirmarse antes de poder entrar (la cuenta nace "Pendiente" y pasa a "Activo").
+- Google: un cliente nuevo que entra con Google también tiene que escribir serial y código
+  (y confirmar nombres). Un cliente que ya tiene cuenta entra directo.
+- Panel del cliente (/cliente/): sus dispositivos, "Agregar tarjeta" (hasta el máximo configurado,
+  3 por defecto) y Ajustes (datos, unidades km/mi y L/gal, avisos por correo).
+- El personal (operador/administrador) NO se registra aquí; sus cuentas las crea el administrador.
+
+[ ] 1. Activa tu entorno virtual (como siempre).
+    Esta fase no agrega modelos nuevos: NO hay makemigrations que correr.
+
+[ ] 2. Corre las pruebas (deben pasar las 151)
+        python manage.py test --settings=config.settings.test
+    Si alguna falla (sobre todo las de registro/Google, que dependen de allauth), pégame la salida completa.
+
+[ ] 3. Levanta el servidor
+        python manage.py runserver 0.0.0.0:8000
+
+[ ] 4. Prueba el registro con correo (en una ventana de incógnito)
+    a) Entra como administrador a /gestion/lotes/ y genera un lote de 3 tarjetas. Anota serial y código.
+    b) En la ventana de incógnito abre http://localhost:8000/ -> "Crear cuenta".
+    c) Llena el formulario con una tarjeta. Debe llevarte a "Verifica tu correo".
+    d) Como el correo sale por consola, busca en la TERMINAL donde corre runserver el mensaje de
+       confirmación y copia el enlace (http://localhost:8000/cuenta/confirm-email/....) en el navegador;
+       confirma el correo.
+    e) Ingresa: debes llegar a /cliente/ y ver tu dispositivo como "Vinculado".
+    f) Intenta registrar OTRA cuenta con la misma tarjeta: debe decir que no es válida o ya fue utilizada.
+    g) En /cliente/ usa "Agregar tarjeta" con otra del lote, y entra a "Ajustes" y cámbialos.
+    h) Como administrador, en /gestion/dispositivos/ confirma que las tarjetas aparecen "Vinculado"
+       con el nombre del cliente.
+
+[ ] 5. (Opcional) Activar "Continuar con Google"
+    Sin esto todo funciona con correo; el botón de Google simplemente no aparece.
+    1. Entra a https://console.cloud.google.com/ -> crea un proyecto "CarPulse".
+    2. APIs y servicios -> Pantalla de consentimiento de OAuth: tipo "Externo", llena nombre y correo,
+       y en "Usuarios de prueba" agrega tu cuenta de Google.
+    3. Credenciales -> Crear credenciales -> ID de cliente de OAuth -> "Aplicación web".
+       URI de redireccionamiento autorizado (exactamente):
+           http://localhost:8000/cuenta/google/login/callback/
+       (usa localhost; Google no acepta IP de red local como 192.168.x.x)
+    4. Copia el ID y el secreto a tu .env:
+           GOOGLE_CLIENT_ID=...
+           GOOGLE_CLIENT_SECRET=...
+    5. Reinicia runserver y entra por http://localhost:8000 (no por la IP).
+    6. Prueba: "Crear cuenta" -> Continuar con Google -> te pedirá nombres, serial y código de una
+       tarjeta libre. Luego sal e ingresa de nuevo con Google: debe entrar directo.
+
+[ ] 6. CODIGO_TARJETA_CLAVE
+    Si tu .env tenía esta variable vacía, el script le puso un valor aleatorio. Desde ese momento
+    las tarjetas generadas ANTES con otra clave ya no validan: genera lotes nuevos para probar.
+    Guarda una copia de esa clave; si cambia, todas las tarjetas dejan de ser válidas.
+
+[ ] 7. Guarda en Git (confirma con git status que .env NO aparece)
+        git add -A
+        git commit -m "Fase 2: registro con tarjeta, Google y panel del cliente"
+
+[ ] 8. Avísame el resultado de los pasos 2, 4 y (si lo hiciste) 5.
+
+Notas
+-----
+- Los respaldos de lo que el script reemplazó están en .respaldo/AAAAMMDD-HHMMSS/.
+- Para regenerar esta fase: ./generar-fase2.sh -f
+- La contraseña olvidada ya funciona por /cuenta/password/reset/ (el correo también sale por consola).

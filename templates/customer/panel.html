@@ -3,6 +3,33 @@
 {% block titulo %}Mi panel · {{ nombre_plataforma }}{% endblock %}
 
 {% block contenido %}
-<h1 class="h3">Hola, {{ user.nombres }}</h1>
-<p class="text-body-secondary">Aquí verás tus vehículos y su estado cuando se habilite el registro de dispositivos.</p>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Hola, {{ cliente.nombres }}</h1>
+  <a class="btn btn-outline-primary btn-sm" href="{% url 'customer:ajustes' %}">Ajustes</a>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h2 class="h5 mb-0">Mis dispositivos <span class="text-body-secondary small">({{ dispositivos|length }} de {{ maximo }})</span></h2>
+  {% if puede_agregar %}<a class="btn btn-primary btn-sm" href="{% url 'customer:agregar_dispositivo' %}">Agregar tarjeta</a>{% endif %}
+</div>
+
+<div class="row g-3">
+  {% for d in dispositivos %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card h-100"><div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+          <code>{{ d.serial }}</code>
+          {% include "components/estado_dispositivo.html" with d=d %}
+        </div>
+        <dl class="row small mb-0 mt-3">
+          <dt class="col-6">Vinculado</dt><dd class="col-6">{{ d.vinculado_en|date:"d/m/Y" }}</dd>
+          <dt class="col-6">Última sincronización</dt>
+          <dd class="col-6">{% if d.ultima_sincronizacion %}{{ d.ultima_sincronizacion|date:"d/m/Y H:i" }}{% else %}Aún no{% endif %}</dd>
+        </dl>
+      </div></div>
+    </div>
+  {% empty %}
+    <div class="col-12"><div class="alert alert-info mb-0">Todavía no tienes dispositivos vinculados.</div></div>
+  {% endfor %}
+</div>
 {% endblock %}

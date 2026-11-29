@@ -15,3 +15,15 @@ def asegurar_cliente(usuario):
         correo=usuario.correo,
         telefono=usuario.telefono,
     )
+
+
+@transaction.atomic
+def guardar_perfil(form):
+    """Guarda el perfil del cliente y mantiene al día los datos de su cuenta."""
+    cliente = form.save()
+    usuario = cliente.usuario
+    usuario.nombres = cliente.nombres
+    usuario.apellidos = cliente.apellidos
+    usuario.telefono = cliente.telefono
+    usuario.save(update_fields=["nombres", "apellidos", "telefono"])
+    return cliente

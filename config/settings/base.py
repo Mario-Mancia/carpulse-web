@@ -219,5 +219,10 @@ LOGGING = {
 }
 
 # >>> ajustes-carpulse
+# Registro con tarjeta (serial + código), con correo o con Google
+ACCOUNT_FORMS = {"signup": "apps.usuarios.forms.registro.RegistroForm"}
+SOCIALACCOUNT_FORMS = {"signup": "apps.usuarios.forms.registro.RegistroSocialForm"}
+SOCIALACCOUNT_AUTO_SIGNUP = False
+ACCOUNT_EMAIL_SUBJECT_PREFIX = "[CarPulse] "
 CODIGO_TARJETA_CLAVE = os.getenv("CODIGO_TARJETA_CLAVE") or SECRET_KEY
 # <<< ajustes-carpulse

@@ -1,0 +1,16 @@
+{% extends "layouts/panel.html" %}
+
+{% block titulo %}Ajustes · {{ nombre_plataforma }}{% endblock %}
+
+{% block contenido %}
+<div class="mx-auto cp-auth">
+  <h1 class="h3 mb-3">Ajustes</h1>
+  <p class="text-body-secondary">Cuenta: {{ cliente.correo }}</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "components/formulario.html" with form=form %}
+    <button class="btn btn-primary" type="submit">Guardar</button>
+    <a class="btn btn-outline-secondary" href="{% url 'customer:panel' %}">Volver</a>
+  </form>
+</div>
+{% endblock %}

@@ -38,16 +38,6 @@ class InvitadoTests(TestCase):
             self.assertEqual(respuesta.status_code, 302, nombre)
             self.assertIn(reverse("account_login"), respuesta["Location"], nombre)
 
-    def test_registro_publico_cerrado_en_fase_0(self):
-        respuesta = self.client.post(
-            reverse("account_signup"),
-            {"email": "nuevo@example.com", "password1": CLAVE, "password2": CLAVE},
-        )
-        self.assertNotEqual(respuesta.status_code, 302)
-        from apps.usuarios.models import Usuario
-
-        self.assertFalse(Usuario.objects.filter(correo="nuevo@example.com").exists())
-
 
 class RedireccionPorRolTests(TestCase):
     def test_cada_rol_va_a_su_panel(self):

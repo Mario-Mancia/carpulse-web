@@ -1,0 +1,16 @@
+{% extends "layouts/panel.html" %}
+
+{% block titulo %}Agregar tarjeta · {{ nombre_plataforma }}{% endblock %}
+
+{% block contenido %}
+<div class="mx-auto cp-auth">
+  <h1 class="h3 mb-3">Agregar otra tarjeta</h1>
+  <p class="text-body-secondary">Puedes tener hasta {{ maximo }} dispositivos. Escribe el serial y el código de la tarjeta que viene con el nuevo dispositivo.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "components/formulario.html" with form=form %}
+    <button class="btn btn-primary" type="submit">Vincular</button>
+    <a class="btn btn-outline-secondary" href="{% url 'customer:panel' %}">Cancelar</a>
+  </form>
+</div>
+{% endblock %}
