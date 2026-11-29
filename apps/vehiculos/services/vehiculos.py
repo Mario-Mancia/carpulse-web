@@ -1,16 +1,19 @@
 import re
 
 from django.core.exceptions import ValidationError
+from datetime import timedelta
+
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from apps.dispositivos.models import Dispositivo
 from apps.vehiculos.models import Vehiculo
-from apps.vehiculos.models.vehiculo import ANIO_MAXIMO, ANIO_MINIMO
+from apps.vehiculos.models.vehiculo import ANIO_MAXIMO, ANIO_MINIMO, ODOMETRO_MAXIMO
 
 VIN = re.compile(r"^[A-HJ-NPR-Z0-9]{17}$")
 MONITORES = re.compile(r"^[oin]{6}$")
 PROTOCOLO = re.compile(r"[^A-Za-z0-9 _.\-/]")
+REFRESCO_ODOMETRO = timedelta(hours=1)  # mismo km: se renueva la fecha como máximo cada hora
 
 
 class ErrorVehiculos(Exception):
@@ -48,11 +51,12 @@ def archivar_de_dispositivo(dispositivo):
     )
 
 
-def aplicar_reporte(vehiculo, *, vin=None, anio=None, protocolo=None, monitores=None):
+def aplicar_reporte(vehiculo, *, vin=None, anio=None, protocolo=None, monitores=None, odometro=None, ahora=None):
     """Guarda lo que reportó el dispositivo. Ignora lo que no tenga formato válido.
 
     - El VIN y el protocolo del vehículo siempre se actualizan (la fuente es la computadora del auto).
     - El año solo se rellena si el cliente aún no lo escribió.
+    - El kilometraje ("odometro") solo llega si el vehículo lo expone; se guarda con la hora en que llegó.
     """
     cambios = []
 
@@ -77,6 +81,17 @@ def aplicar_reporte(vehiculo, *, vin=None, anio=None, protocolo=None, monitores=
         vehiculo.monitores = monitores
         vehiculo.monitores_en = timezone.now()
         cambios += ["monitores", "monitores_en"]
+
+    if isinstance(odometro, int) and not isinstance(odometro, bool) and 0 <= odometro <= ODOMETRO_MAXIMO:
+        ahora = ahora or timezone.now()
+        if (
+            odometro != vehiculo.odometro_km
+            or vehiculo.odometro_en is None
+            or ahora - vehiculo.odometro_en >= REFRESCO_ODOMETRO
+        ):
+            vehiculo.odometro_km = odometro
+            vehiculo.odometro_en = ahora
+            cambios += ["odometro_km", "odometro_en"]
 
     if cambios:
         vehiculo.save(update_fields=cambios + ["actualizado_en"])

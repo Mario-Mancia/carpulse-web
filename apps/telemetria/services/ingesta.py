@@ -1,7 +1,8 @@
 """Recibe lo que manda el dispositivo y lo guarda sin duplicar.
 
 Contrato con el firmware (POST JSON):
-    {"serial","boot","up","epoch","vin","yr","proto","mon","events":[{"id","t","e","k","s","c","v"}]}
+    {"serial","boot","up","epoch","vin","yr","proto","mon","odo","events":[{"id","t","e","k","s","c","v"}]}
+"odo" (kilometraje entero) es opcional: solo viaja si el vehículo lo expone. Un envío con "events" vacío es válido.
 La respuesta lleva "accepted": los ids que el dispositivo ya puede borrar de su memoria.
 Se confirman también los eventos repetidos y los inválidos que nunca podrían corregirse
 (de lo contrario el dispositivo los reintentaría para siempre). Los inválidos se cuentan como descartados.
@@ -180,6 +181,8 @@ def procesar_sincronizacion(dispositivo, carga, ip=None, ahora=None):
         anio=carga.get("yr"),
         protocolo=carga.get("proto"),
         monitores=carga.get("mon"),
+        odometro=carga.get("odo"),
+        ahora=ahora,
     )
     return {
         "accepted": aceptados,

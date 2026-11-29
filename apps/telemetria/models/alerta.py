@@ -14,6 +14,7 @@ class TipoAlerta(models.TextChoices):
     CAB = "cab", "Temperatura de la cabina"
     GAS = "gas", "Gas en la cabina"
     HW = "hw", "Sensor del dispositivo"
+    FUEL = "fuel", "Nivel de combustible"
 
 
 class Severidad(models.IntegerChoices):

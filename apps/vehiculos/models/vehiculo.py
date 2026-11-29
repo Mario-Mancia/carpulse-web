@@ -22,6 +22,7 @@ validar_vin = RegexValidator(
 
 ANIO_MINIMO = 1980
 ANIO_MAXIMO = 2035
+ODOMETRO_MAXIMO = 2_000_000
 
 
 class Vehiculo(ModeloValidado):
@@ -56,6 +57,9 @@ class Vehiculo(ModeloValidado):
     protocolo_obd = models.CharField(max_length=14, null=True, blank=True)
     monitores = models.CharField(max_length=8, blank=True, default="")
     monitores_en = models.DateTimeField(null=True, blank=True)
+    # Kilometraje que reportó el dispositivo (solo si el vehículo lo expone) y cuándo llegó.
+    odometro_km = models.PositiveIntegerField(null=True, blank=True, validators=[MaxValueValidator(ODOMETRO_MAXIMO)])
+    odometro_en = models.DateTimeField(null=True, blank=True)
     activo = models.BooleanField(default=True)
     creado_en = models.DateTimeField(auto_now_add=True)
     actualizado_en = models.DateTimeField(auto_now=True)

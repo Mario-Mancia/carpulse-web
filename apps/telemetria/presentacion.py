@@ -61,6 +61,9 @@ def describir(alerta, unidad_distancia="KM"):
     if tipo == "gas":
         titulo = "Gas detectado en la cabina (nivel crítico)" if nivel >= 2 else "Gas detectado en la cabina"
         return Texto(titulo, _unir(v1 is not None and f"Lectura del sensor: {v1:.0f}"))
+    if tipo == "fuel":
+        titulo = "Combustible casi agotado" if nivel >= 2 else "Nivel de combustible bajo"
+        return Texto(titulo, _unir(v1 is not None and f"{v1:.0f} % del tanque"))
     if tipo == "hw":
         sensor = codigo or "del dispositivo"
         if v1 is not None and v1 >= 0.5:

@@ -8,7 +8,10 @@
   <a class="btn btn-outline-secondary btn-sm" href="{% url 'customer:vehiculo_detalle' vehiculo.pk %}">Volver al vehículo</a>
 </div>
 <p class="text-body-secondary">
-  {% if km_actual_texto %}Último kilometraje registrado: <strong>{{ km_actual_texto }}</strong>.{% else %}Aún no hay kilometraje registrado. Se toma de tus servicios y recargas.{% endif %}
+  {% if km_origen == "dispositivo" %}Kilometraje del dispositivo: <strong>{{ km_actual_texto }}</strong> (reportado el {{ km_actualizado|date:"d/m/Y H:i" }}).
+  {% elif km_actual_texto %}Último kilometraje registrado: <strong>{{ km_actual_texto }}</strong>, tomado de tus servicios y recargas.
+  {% else %}Aún no hay kilometraje registrado. Se toma de tus servicios y recargas.{% endif %}
+  {% if km_dispositivo_obsoleto %}<span class="d-block small">El dispositivo no reporta el kilometraje desde hace más de 7 días.</span>{% endif %}
 </p>
 
 <div class="d-flex flex-wrap gap-2 mb-4">

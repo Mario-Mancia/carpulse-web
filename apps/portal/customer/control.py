@@ -10,7 +10,7 @@ from apps.control.presentacion import anotar_estados, anotar_mantenimientos, ano
 from apps.control.selectors import control as selector
 from apps.control.services import registros as servicio
 from apps.control.services.registros import ErrorControl
-from apps.core.unidades import texto_consumo, texto_costo, texto_distancia, texto_volumen
+from apps.core.unidades import de_km, texto_consumo, texto_costo, texto_distancia, texto_volumen
 from apps.core.utiles import mensaje_de
 from apps.portal.customer.control_forms import (
     FiltroMantenimientosForm,
@@ -34,13 +34,17 @@ class ControlView(_VehiculoView):
         anotar_estados(estados, cliente)
         resumen = selector.consumo(vehiculo)
         gastos = selector.gastos(vehiculo)
-        km = selector.kilometraje_actual(vehiculo)
+        kilometraje = selector.kilometraje(vehiculo)
+        km = kilometraje.km
         return render(
             request,
             self.template_name,
             {
                 "vehiculo": vehiculo,
                 "km_actual_texto": texto_distancia(km, ud) if km is not None else None,
+                "km_origen": kilometraje.origen,
+                "km_actualizado": kilometraje.actualizado_en,
+                "km_dispositivo_obsoleto": kilometraje.dispositivo_obsoleto,
                 "estados": estados,
                 "vencidos": sum(1 for e in estados if e.estado == "vencido"),
                 "proximos": sum(1 for e in estados if e.estado == "proximo"),
@@ -127,8 +131,15 @@ class _FormularioRegistro(_VehiculoView):
     def actualizar(self, objeto, datos):
         raise NotImplementedError
 
-    def inicial_nuevo(self):
-        return {"fecha": timezone.localdate()}
+    km_del_dispositivo = False  # las pantallas con kilometraje lo rellenan con el odómetro del dispositivo
+
+    def inicial_nuevo(self, cliente, vehiculo):
+        inicial = {"fecha": timezone.localdate()}
+        if self.km_del_dispositivo:
+            km = selector.odometro_vigente(vehiculo)
+            if km is not None:
+                inicial["kilometraje"] = de_km(km, cliente.unidad_distancia)
+        return inicial
 
     def _objeto(self, vehiculo, reg):
         return get_object_or_404(self.modelo, vehiculo=vehiculo, pk=reg) if reg else None
@@ -150,8 +161,13 @@ class _FormularioRegistro(_VehiculoView):
     def get(self, request, pk, reg=None):
         cliente, vehiculo = self.cargar(request, pk)
         objeto = self._objeto(vehiculo, reg)
-        inicial = self.form_class.inicial(objeto, cliente) if objeto else self.inicial_nuevo()
-        return self._mostrar(request, vehiculo, self.form_class(cliente=cliente, initial=inicial), objeto)
+        inicial = self.form_class.inicial(objeto, cliente) if objeto else self.inicial_nuevo(cliente, vehiculo)
+        form = self.form_class(cliente=cliente, initial=inicial)
+        if not objeto and self.km_del_dispositivo and "kilometraje" in inicial:
+            form.fields["kilometraje"].help_text = (
+                "Se tomó del odómetro del dispositivo. Corríjalo si no coincide con el tablero."
+            )
+        return self._mostrar(request, vehiculo, form, objeto)
 
     def post(self, request, pk, reg=None):
         cliente, vehiculo = self.cargar(request, pk)
@@ -180,6 +196,7 @@ class MantenimientoFormularioView(_FormularioRegistro):
     titulo_nuevo = "Registrar servicio"
     titulo_editar = "Editar servicio"
     mensaje_nuevo = "Servicio registrado."
+    km_del_dispositivo = True
 
     def crear(self, vehiculo, datos):
         return servicio.crear_mantenimiento(vehiculo, datos)
@@ -195,6 +212,7 @@ class RecargaFormularioView(_FormularioRegistro):
     titulo_nuevo = "Registrar recarga de combustible"
     titulo_editar = "Editar recarga"
     mensaje_nuevo = "Recarga registrada."
+    km_del_dispositivo = True
 
     def crear(self, vehiculo, datos):
         return servicio.crear_recarga(vehiculo, datos)
@@ -211,7 +229,7 @@ class RecordatorioFormularioView(_FormularioRegistro):
     titulo_editar = "Editar recordatorio"
     mensaje_nuevo = "Recordatorio guardado."
 
-    def inicial_nuevo(self):
+    def inicial_nuevo(self, cliente, vehiculo):
         return {}
 
     def crear(self, vehiculo, datos):

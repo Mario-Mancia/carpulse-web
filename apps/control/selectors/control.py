@@ -28,6 +28,10 @@ CLASES_ESTADO = {
 }
 ORDEN_ESTADO = {"vencido": 0, "proximo": 1, "sin_registro": 2, "al_dia": 3, "pausado": 4}
 
+VIGENCIA_ODOMETRO = timedelta(days=7)  # el km del dispositivo vale mientras sea así de reciente
+ORIGEN_DISPOSITIVO = "dispositivo"
+ORIGEN_MANUAL = "manual"
+
 
 def mantenimientos_de(vehiculo, tipo=""):
     consulta = Mantenimiento.objects.filter(vehiculo=vehiculo)
@@ -40,12 +44,41 @@ def recargas_de(vehiculo):
     return Recarga.objects.filter(vehiculo=vehiculo)
 
 
-def kilometraje_actual(vehiculo):
-    """El mayor kilometraje registrado (en servicios o recargas); None si aún no hay datos."""
+@dataclass
+class Kilometraje:
+    """Kilometraje conocido del vehículo y de dónde sale ("dispositivo", "manual" o "" si no hay datos)."""
+
+    km: int = None
+    origen: str = ""
+    actualizado_en: object = None
+    dispositivo_obsoleto: bool = False  # el dispositivo llegó a reportarlo, pero hace más de 7 días
+
+
+def odometro_vigente(vehiculo, ahora=None):
+    """El kilometraje que reportó el dispositivo, si es de los últimos 7 días; si no, None."""
+    if vehiculo.odometro_km is None or vehiculo.odometro_en is None:
+        return None
+    ahora = ahora or timezone.now()
+    return vehiculo.odometro_km if ahora - vehiculo.odometro_en <= VIGENCIA_ODOMETRO else None
+
+
+def kilometraje(vehiculo, ahora=None):
+    """El kilometraje del dispositivo mientras sea reciente; si no, el mayor de los registros manuales."""
+    vigente = odometro_vigente(vehiculo, ahora)
+    if vigente is not None:
+        return Kilometraje(vigente, ORIGEN_DISPOSITIVO, vehiculo.odometro_en)
     de_servicios = Mantenimiento.objects.filter(vehiculo=vehiculo).aggregate(m=Max("kilometraje"))["m"]
     de_recargas = Recarga.objects.filter(vehiculo=vehiculo).aggregate(m=Max("kilometraje"))["m"]
     valores = [v for v in (de_servicios, de_recargas) if v is not None]
-    return max(valores) if valores else None
+    obsoleto = vehiculo.odometro_km is not None
+    if not valores:
+        return Kilometraje(dispositivo_obsoleto=obsoleto)
+    return Kilometraje(max(valores), ORIGEN_MANUAL, dispositivo_obsoleto=obsoleto)
+
+
+def kilometraje_actual(vehiculo, ahora=None):
+    """Kilómetros actuales (del dispositivo si es reciente, si no el mayor registrado a mano); None si no hay datos."""
+    return kilometraje(vehiculo, ahora).km
 
 
 # ---------- Recordatorios ----------
