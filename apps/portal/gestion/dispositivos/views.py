@@ -18,7 +18,10 @@ from apps.portal.gestion.dispositivos.forms import (
     LoteForm,
     MotivoBloqueoForm,
 )
+from apps.portal.filtros import FiltroAlertasForm
 from apps.portal.mixins import AdministradorRequeridoMixin, OperadorRequeridoMixin
+from apps.telemetria.presentacion import anotar
+from apps.telemetria.selectors import alertas as selector_alertas
 from apps.usuarios.constants import GRUPO_ADMINISTRADOR
 
 POR_PAGINA = 25
@@ -52,11 +55,31 @@ class DetalleView(OperadorRequeridoMixin, View):
             {
                 "dispositivo": dispositivo,
                 "eventos": selector.eventos_de(dispositivo),
+                "actividad": selector_alertas.actividad_de_dispositivo(dispositivo),
+                "sincronizaciones": selector_alertas.ultimas_sincronizaciones(dispositivo),
                 "es_administrador": request.user.tiene_algun_rol((GRUPO_ADMINISTRADOR,)),
                 "form_bloqueo": MotivoBloqueoForm(),
                 "form_desvincular": DesvincularForm(),
             },
         )
+
+
+class AlertasView(AdministradorRequeridoMixin, View):
+    """Historial de alertas de un dispositivo. Solo Administrator: el operador ve únicamente cifras."""
+
+    template_name = "gestion/dispositivos/alertas.html"
+
+    def get(self, request, pk):
+        dispositivo = get_object_or_404(Dispositivo.objects.select_related("cliente"), pk=pk)
+        filtro = FiltroAlertasForm(request.GET or None)
+        datos = filtro.cleaned_data if filtro.is_valid() else {}
+        consulta = selector_alertas.alertas_de_dispositivo(
+            dispositivo, severidad=datos.get("severidad", ""), tipo=datos.get("tipo", "")
+        )
+        pagina = Paginator(consulta.select_related("vehiculo"), POR_PAGINA).get_page(request.GET.get("pagina"))
+        unidad = dispositivo.cliente.unidad_distancia if dispositivo.cliente else "KM"
+        pagina.object_list = anotar(pagina.object_list, unidad)
+        return render(request, self.template_name, {"dispositivo": dispositivo, "filtro": filtro, "pagina": pagina})
 
 
 class _AccionView(View):

@@ -1,0 +1,16 @@
+{% extends "layouts/panel.html" %}
+
+{% block titulo %}Editar vehículo · {{ nombre_plataforma }}{% endblock %}
+
+{% block contenido %}
+<div class="mx-auto cp-auth">
+  <h1 class="h3 mb-3">Editar vehículo</h1>
+  <p class="text-body-secondary">Tarjeta: <code>{{ vehiculo.dispositivo.serial }}</code>. El VIN y el protocolo los reporta el dispositivo.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "components/formulario.html" with form=form %}
+    <button class="btn btn-primary" type="submit">Guardar</button>
+    <a class="btn btn-outline-secondary" href="{% url 'customer:vehiculo_detalle' vehiculo.pk %}">Cancelar</a>
+  </form>
+</div>
+{% endblock %}

@@ -45,6 +45,8 @@ INSTALLED_APPS = [
     "apps.clientes",
     "apps.portal",
     # >>> apps-carpulse
+    "apps.telemetria",
+    "apps.vehiculos",
     "apps.dispositivos",
     # <<< apps-carpulse
 ]
@@ -219,6 +221,11 @@ LOGGING = {
 }
 
 # >>> ajustes-carpulse
+# API de sincronización de dispositivos (Fase 3)
+API_SYNC_MAX_BYTES = 65536        # tamaño máximo del cuerpo de un envío
+API_SYNC_MAX_EVENTOS = 50         # eventos máximos por envío (el firmware manda 20)
+API_SYNC_MAX_FALLOS = 10          # intentos con credenciales incorrectas por IP...
+API_SYNC_VENTANA_FALLOS = 300     # ...dentro de esta ventana (segundos) antes de responder 429
 # Registro con tarjeta (serial + código), con correo o con Google
 ACCOUNT_FORMS = {"signup": "apps.usuarios.forms.registro.RegistroForm"}
 SOCIALACCOUNT_FORMS = {"signup": "apps.usuarios.forms.registro.RegistroSocialForm"}

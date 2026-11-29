@@ -1,0 +1,67 @@
+{% extends "layouts/panel.html" %}
+
+{% block titulo %}{{ vehiculo.alias }} · {{ nombre_plataforma }}{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">{{ vehiculo.alias }} {% include "components/estado_dispositivo.html" with d=dispositivo %}</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'customer:vehiculo_editar' vehiculo.pk %}">Editar datos</a>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'customer:panel' %}">Mis vehículos</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h5">Datos del vehículo</h2>
+      <dl class="row mb-0">
+        <dt class="col-sm-5">Marca y modelo</dt><dd class="col-sm-7">{{ vehiculo.descripcion|default:"—" }}</dd>
+        <dt class="col-sm-5">Placa</dt><dd class="col-sm-7">{{ vehiculo.placa|default:"—" }}</dd>
+        <dt class="col-sm-5">VIN</dt><dd class="col-sm-7">{{ vehiculo.vin|default:"Aún no reportado" }}</dd>
+        <dt class="col-sm-5">Protocolo OBD2</dt><dd class="col-sm-7">{{ vehiculo.protocolo_obd|default:"Aún no reportado" }}</dd>
+        <dt class="col-sm-5">Tarjeta</dt><dd class="col-sm-7"><code>{{ dispositivo.serial }}</code></dd>
+        <dt class="col-sm-5">Última sincronización</dt>
+        <dd class="col-sm-7">{% if dispositivo.ultima_sincronizacion %}{{ dispositivo.ultima_sincronizacion|date:"d/m/Y H:i" }}{% else %}Aún no{% endif %}</dd>
+      </dl>
+    </div></div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h5">Monitores de emisiones</h2>
+      {% if monitores %}
+        <ul class="list-group list-group-flush">
+          {% for nombre, estado, letra in monitores %}
+            <li class="list-group-item px-0 d-flex justify-content-between">
+              <span>{{ nombre }}</span>
+              <span class="badge {% if letra == 'o' %}text-bg-success{% elif letra == 'i' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ estado }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+        <div class="small text-body-secondary mt-2">Actualizado el {{ vehiculo.monitores_en|date:"d/m/Y H:i" }}.</div>
+      {% else %}
+        <p class="text-body-secondary mb-0">Aún no hay datos. Aparecerán cuando el dispositivo sincronice.</p>
+      {% endif %}
+    </div></div>
+  </div>
+</div>
+
+<div class="card mt-4"><div class="card-body">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <h2 class="h5 mb-0">Alertas recientes
+      <span class="text-body-secondary small">
+        (30 días: {{ conteo.criticas }} críticas, {{ conteo.advertencias }} advertencias)
+      </span>
+    </h2>
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'customer:vehiculo_alertas' vehiculo.pk %}">Ver historial completo</a>
+  </div>
+  <ul class="list-group list-group-flush">
+    {% for a in alertas %}
+      {% include "components/alerta_fila.html" with a=a %}
+    {% empty %}
+      <li class="list-group-item px-0 text-body-secondary">Sin alertas. Todo en orden.</li>
+    {% endfor %}
+  </ul>
+</div></div>
+{% endblock %}

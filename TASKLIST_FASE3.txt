@@ -1,0 +1,103 @@
+TASKLIST_FASE3.txt — CarPulse · Fase 3 (vehículos y recepción de datos del dispositivo)
+====================================================================================
+El script solo creó y editó archivos (no ejecutó Python ni Django).
+Los comandos van en tu entorno de Windows, con el entorno virtual activado.
+
+Qué trae esta fase
+------------------
+- Vehículos: cada tarjeta vinculada tiene su vehículo (se crea solo; el máximo de vehículos
+  es el mismo máximo de tarjetas por cliente, 3 por defecto). El cliente puede ponerle nombre,
+  marca, modelo, año y placa. El VIN, el protocolo OBD2 y los monitores de emisiones los
+  reporta el propio dispositivo.
+- API del dispositivo: POST /api/v1/device/sync/ (es la ruta que ya trae el firmware por defecto).
+  Recibe lo que manda el ESP32, guarda las alertas SIN duplicarlas y responde con la lista
+  "accepted" para que el dispositivo borre de su memoria lo que ya llegó.
+- Hora de cada alerta: si el dispositivo tiene hora (NTP) se usa; si no, se reconstruye con
+  el momento del envío; si no se puede, se guarda la hora de llegada marcada "aproximada".
+- Panel del cliente: tarjetas por vehículo con el conteo de alertas de 7 días; detalle del
+  vehículo (datos, monitores de emisiones, alertas recientes), editar datos e historial de alertas
+  con filtros por severidad y tipo.
+- Gestión: el detalle de un dispositivo ahora muestra su actividad (envíos de 24 h y cifras de
+  alertas de 30 días: números, nada más). Solo el ADMINISTRADOR ve el historial de alertas
+  del cliente (/gestion/dispositivos/<id>/alertas/). El panel de gestión suma cifras de 24 h.
+- Al desvincular una tarjeta (solo administrador) su vehículo queda archivado con su historial;
+  el nuevo dueño recibe un vehículo nuevo.
+
+[ ] 1. Activa tu entorno virtual (como siempre).
+
+[ ] 2. Crea y aplica las migraciones (esta fase SÍ agrega modelos nuevos)
+        python manage.py makemigrations vehiculos telemetria
+        python manage.py migrate
+    Debe crear: vehiculos/0001_initial y telemetria/0001_initial.
+    Si dice "No changes detected", revisa que config/settings/base.py tenga
+    "apps.vehiculos" y "apps.telemetria" dentro del bloque "apps-carpulse".
+
+[ ] 3. Corre las pruebas (deben pasar las 235)
+        python manage.py test --settings=config.settings.test
+    Si alguna falla, pégame la salida completa.
+
+[ ] 4. Levanta el servidor
+        python manage.py runserver 0.0.0.0:8000
+
+[ ] 5. Prueba el lado del cliente
+    a) Entra con una cuenta de cliente que ya tenga una tarjeta: /cliente/ debe mostrar
+       "Vehículo 1" (las tarjetas anteriores a esta fase reciben su vehículo al abrir el panel).
+    b) "Ver detalle" -> "Editar datos": ponle nombre, marca, modelo, año y placa.
+    c) Todavía no hay alertas: el detalle dice "Sin alertas" y "Aún no reportado" en VIN/protocolo.
+
+[ ] 6. Simula al dispositivo (sin el ESP32) desde PowerShell
+    Usa el serial y el código de una tarjeta YA VINCULADA a un cliente.
+    Cambia CP-XXXXXXXX y ABCD-EFGH-JKMN por los tuyos.
+
+        $h = @{ "X-Device-Serial" = "CP-XXXXXXXX"; "X-Device-Code" = "ABCD-EFGH-JKMN" }
+        $epoch = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+        $cuerpo = '{"serial":"CP-XXXXXXXX","boot":1,"up":60000,"epoch":' + $epoch + ',"vin":"1HGBH41JXMN109186","yr":2004,"proto":"ISO9141-2","mon":"ooinoo","events":[{"id":"1-1","t":5000,"k":"ect","s":2,"c":"","v":[118.0]},{"id":"1-2","t":9000,"k":"dtc","s":2,"c":"P0301","v":[]},{"id":"1-3","t":12000,"k":"mil","s":1,"c":"","v":[120.0]}]}'
+        Invoke-RestMethod -Uri "http://localhost:8000/api/v1/device/sync/" -Method Post -Headers $h -ContentType "application/json" -Body $cuerpo
+
+    Debe responder:  accepted = 1-1, 1-2, 1-3   y   server_time = <número>.
+    Qué comprobar:
+    a) Repite el mismo comando: responde lo mismo pero NO se duplican las alertas.
+    b) En /cliente/ aparecen 1 crítica... y las alertas con su hora (exacta, porque mandaste epoch).
+       El detalle muestra el VIN, el protocolo y los monitores de emisiones.
+    c) Con un código incorrecto responde 401; con una tarjeta sin vincular o bloqueada, 403.
+       Tras 10 intentos incorrectos seguidos desde la misma IP, responde 429 durante 5 minutos.
+
+    Códigos de respuesta de la API:
+        200  recibido (lee "accepted")
+        400  JSON inválido, formato inválido o serial del cuerpo distinto al del encabezado
+        401  serial/código incorrectos o faltantes
+        403  tarjeta bloqueada o aún sin vincular a un cliente (el dispositivo reintenta después)
+        413  cuerpo o lote demasiado grande (máx. 64 KB y 50 eventos por envío)
+        429  demasiados intentos fallidos desde esa IP
+
+[ ] 7. Prueba con el ESP32 real (si ya lo tienes montado)
+    a) Tu PC y el ESP32 deben estar en la misma red WiFi, y runserver en 0.0.0.0:8000.
+    b) Permite el puerto 8000 en el Firewall de Windows (red privada) si no responde.
+    c) En el portal de configuración del dispositivo escribe como "Dirección del servidor":
+           http://IP-DE-TU-PC:8000/api/v1/device/sync/
+       (la IP de tu PC en esa red, por ejemplo http://192.168.1.10:8000/api/v1/device/sync/)
+       y el serial y el código de la tarjeta, que debe estar vinculada a un cliente.
+    d) Dispara una alerta desde el simulador. En el siguiente envío debe aparecer en /cliente/.
+
+[ ] 8. Prueba los permisos de gestión
+    a) Operador: en /gestion/dispositivos/<id>/ ve "Actividad" con cifras y la tabla de envíos,
+       pero NO ve el detalle de las alertas ni el enlace al historial.
+    b) Administrador: además ve "Ver historial de alertas".
+
+[ ] 9. (Opcional) Limpieza de registros de envíos viejos
+        python manage.py purgar_sincronizaciones
+    Borra los registros de envíos más antiguos que la retención configurada en
+    /gestion/configuracion/ (90 días por defecto). Las alertas NO se borran.
+
+[ ] 10. Guarda en Git (las migraciones nuevas SÍ van al repositorio; .env NO)
+        git add -A
+        git commit -m "Fase 3: vehiculos, API de sincronizacion y alertas"
+
+[ ] 11. Avísame el resultado de los pasos 2, 3, 6 y (si lo hiciste) 7.
+
+Notas
+-----
+- Los respaldos de lo que el script reemplazó están en .respaldo/AAAAMMDD-HHMMSS/.
+- Para regenerar esta fase: ./generar-fase3.sh -f
+- La API toma la IP de quien envía de la conexión directa (no confía en encabezados como
+  X-Forwarded-For). Si algún día se publica detrás de un proxy, hay que ajustarlo.

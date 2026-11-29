@@ -10,6 +10,7 @@ from apps.core.utiles import mensaje_de
 from apps.dispositivos.selectors.dispositivos import resumen_dispositivos
 from apps.portal.gestion.forms import ConfiguracionPlataformaForm, QuitarRecursoForm, RecursoGraficoForm
 from apps.portal.mixins import AdministradorRequeridoMixin, OperadorRequeridoMixin
+from apps.telemetria.selectors.alertas import resumen_actividad
 from apps.usuarios.constants import GRUPO_ADMINISTRADOR
 
 
@@ -20,6 +21,7 @@ class PanelView(OperadorRequeridoMixin, TemplateView):
         contexto = super().get_context_data(**kwargs)
         contexto["es_administrador"] = self.request.user.tiene_algun_rol((GRUPO_ADMINISTRADOR,))
         contexto["resumen"] = resumen_dispositivos()
+        contexto["actividad"] = resumen_actividad()
         return contexto
 
 

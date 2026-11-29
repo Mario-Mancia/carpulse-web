@@ -65,6 +65,38 @@
 </div>
 
 <div class="card mt-4"><div class="card-body">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <h2 class="h5 mb-0">Actividad</h2>
+    {% if es_administrador %}<a class="btn btn-outline-primary btn-sm" href="{% url 'gestion:dispositivo_alertas' dispositivo.pk %}">Ver historial de alertas</a>{% endif %}
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-md-3"><div class="text-body-secondary small">Sincronizaciones (24 h)</div><div class="h5 mb-0">{{ actividad.sincronizaciones_24h }}</div></div>
+    <div class="col-6 col-md-3"><div class="text-body-secondary small">Alertas ({{ actividad.dias }} días)</div><div class="h5 mb-0">{{ actividad.total }}</div></div>
+    <div class="col-6 col-md-3"><div class="text-body-secondary small">Críticas</div><div class="h5 mb-0">{{ actividad.criticas }}</div></div>
+    <div class="col-6 col-md-3"><div class="text-body-secondary small">Advertencias</div><div class="h5 mb-0">{{ actividad.advertencias }}</div></div>
+  </div>
+  {% if not es_administrador %}<p class="small text-body-secondary">El detalle de las alertas del cliente solo lo ve un administrador.</p>{% endif %}
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr><th>Recibida</th><th class="text-end">Eventos</th><th class="text-end">Nuevos</th><th class="text-end">Repetidos</th><th class="text-end">Descartados</th></tr></thead>
+      <tbody>
+      {% for s in sincronizaciones %}
+        <tr>
+          <td>{{ s.recibida_en|date:"d/m/Y H:i:s" }}</td>
+          <td class="text-end">{{ s.eventos_recibidos }}</td>
+          <td class="text-end">{{ s.eventos_nuevos }}</td>
+          <td class="text-end">{{ s.eventos_duplicados }}</td>
+          <td class="text-end">{{ s.eventos_descartados }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="text-center text-body-secondary py-3">El dispositivo todavía no ha sincronizado.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div></div>
+
+<div class="card mt-4"><div class="card-body">
   <h2 class="h5">Historial del dispositivo</h2>
   <ul class="list-group list-group-flush">
     {% for e in eventos %}

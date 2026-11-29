@@ -7,6 +7,7 @@ from apps.core.validators import validar_codigo
 from apps.dispositivos.models import Dispositivo, EventoDispositivo, LoteTarjetas, TipoEvento
 from apps.dispositivos.services import tarjetas
 from apps.usuarios.constants import GRUPO_ADMINISTRADOR
+from apps.vehiculos.services import vehiculos as servicio_vehiculos
 
 MENSAJE_TARJETA_INVALIDA = "La tarjeta no es válida o ya fue utilizada."
 
@@ -95,6 +96,7 @@ def vincular_dispositivo(*, serial, codigo, cliente):
     dispositivo.vinculado_en = timezone.now()
     dispositivo.save()
     _evento(dispositivo, TipoEvento.VINCULADO, actor=cliente.usuario, cliente=cliente)
+    servicio_vehiculos.crear_para_dispositivo(dispositivo)
     return dispositivo
 
 
@@ -136,6 +138,7 @@ def desvincular(dispositivo_id, actor, nota=""):
     if not dispositivo.cliente_id:
         raise ErrorDispositivos("El dispositivo no está vinculado a ningún cliente.")
     anterior = dispositivo.cliente
+    servicio_vehiculos.archivar_de_dispositivo(dispositivo)
     dispositivo.cliente = None
     dispositivo.vinculado_en = None
     dispositivo.save()
