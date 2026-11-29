@@ -1,0 +1,46 @@
+{% extends "layouts/panel.html" %}
+
+{% block titulo %}Recordatorios de {{ vehiculo.alias }} · {{ nombre_plataforma }}{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Recordatorios de {{ vehiculo.alias }}</h1>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-primary btn-sm" href="{% url 'customer:recordatorio_nuevo' vehiculo.pk %}">Nuevo recordatorio</a>
+    <form method="post" action="{% url 'customer:recordatorios_sugeridos' vehiculo.pk %}">
+      {% csrf_token %}
+      <button class="btn btn-outline-primary btn-sm" type="submit">Cargar plan sugerido</button>
+    </form>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'customer:control' vehiculo.pk %}">Volver al control</a>
+  </div>
+</div>
+<p class="text-body-secondary">
+  Un recordatorio avisa cuándo toca repetir un servicio, contando desde el último que registraste. El plan sugerido usa
+  intervalos generales: ajústalos a lo que indica el manual de tu vehículo.
+</p>
+
+<div class="card"><div class="card-body">
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr><th>Servicio</th><th>Cada</th><th>Último</th><th>Próximo</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+      {% for e in estados %}
+        <tr>
+          <td>{{ e.recordatorio.get_tipo_display }}</td>
+          <td>{{ e.cada_texto }}</td>
+          <td>{{ e.ultimo_texto|default:"—" }}</td>
+          <td>{{ e.proximo_texto|default:"—" }}{% if e.detalle %}<div class="small text-body-secondary">{{ e.detalle }}</div>{% endif %}</td>
+          <td>{% include "components/estado_recordatorio.html" with e=e %}</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-primary" href="{% url 'customer:recordatorio_editar' vehiculo.pk e.recordatorio.pk %}">Editar</a>
+            <a class="btn btn-sm btn-outline-danger" href="{% url 'customer:recordatorio_eliminar' vehiculo.pk e.recordatorio.pk %}">Eliminar</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="text-center text-body-secondary py-3">Aún no tienes recordatorios.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div></div>
+{% endblock %}

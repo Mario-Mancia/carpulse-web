@@ -6,6 +6,7 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
   <h1 class="h3 mb-0">{{ vehiculo.alias }} {% include "components/estado_dispositivo.html" with d=dispositivo %}</h1>
   <div class="d-flex gap-2">
+    <a class="btn btn-primary btn-sm" href="{% url 'customer:control' vehiculo.pk %}">Control y mantenimiento</a>
     <a class="btn btn-outline-primary btn-sm" href="{% url 'customer:vehiculo_editar' vehiculo.pk %}">Editar datos</a>
     <a class="btn btn-outline-secondary btn-sm" href="{% url 'customer:panel' %}">Mis vehículos</a>
   </div>
