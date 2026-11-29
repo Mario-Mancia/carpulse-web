@@ -1,0 +1,25 @@
+{% extends "layouts/panel.html" %}
+
+{% block titulo %}Contraseña · {{ nombre_plataforma }}{% endblock %}
+
+{% block contenido %}
+<div class="mx-auto" style="max-width: 640px;">
+  <h1 class="h3 mb-3">{% if motivo == "alta" %}Empleado creado{% else %}Contraseña restablecida{% endif %}</h1>
+  <div class="card mb-3"><div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-4">Empleado</dt><dd class="col-sm-8">{{ usuario.nombre_completo }}</dd>
+      <dt class="col-sm-4">Correo</dt><dd class="col-sm-8">{{ usuario.correo }}</dd>
+      {% if clave %}
+        <dt class="col-sm-4">Contraseña</dt><dd class="col-sm-8"><code class="fs-5">{{ clave }}</code></dd>
+      {% endif %}
+    </dl>
+  </div></div>
+  {% if clave %}
+    <div class="alert alert-warning">Esta contraseña se muestra <strong>una sola vez</strong>. Entrégasela al empleado por un medio seguro; después no se puede recuperar (solo restablecer).</div>
+  {% else %}
+    <div class="alert alert-info">Se usó la contraseña que usted escribió.</div>
+  {% endif %}
+  <a class="btn btn-primary" href="{% url 'gestion:empleado_detalle' usuario.pk %}">Ver empleado</a>
+  <a class="btn btn-outline-secondary" href="{% url 'gestion:empleados' %}">Volver a empleados</a>
+</div>
+{% endblock %}

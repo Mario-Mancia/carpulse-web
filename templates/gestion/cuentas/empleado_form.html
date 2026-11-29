@@ -1,0 +1,16 @@
+{% extends "layouts/panel.html" %}
+
+{% block titulo %}Nuevo empleado · {{ nombre_plataforma }}{% endblock %}
+
+{% block contenido %}
+<div class="mx-auto" style="max-width: 640px;">
+  <h1 class="h3 mb-3">Nuevo empleado</h1>
+  <p class="text-body-secondary">La cuenta nace activa y con el correo verificado. El empleado entra por la misma pantalla de ingreso y llega a Gestión.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "components/formulario.html" with form=form %}
+    <button class="btn btn-primary" type="submit">Crear empleado</button>
+    <a class="btn btn-outline-secondary" href="{% url 'gestion:empleados' %}">Cancelar</a>
+  </form>
+</div>
+{% endblock %}

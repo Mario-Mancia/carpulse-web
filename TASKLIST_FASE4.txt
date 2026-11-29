@@ -1,0 +1,69 @@
+TASKLIST_FASE4.txt — CarPulse · Fase 4 (personal, clientes y auditoría)
+====================================================================================
+El script solo creó y editó archivos (no ejecutó Python ni Django).
+Los comandos van en tu entorno de Windows, con el entorno virtual activado.
+
+Qué trae esta fase  (todo dentro de /gestion/)
+----------------------------------------------
+- Empleados (SOLO administrador): lista con búsqueda y filtros, alta, edición (rol, estado, cargo,
+  código, perfil activo) y restablecer contraseña. La contraseña inicial puede escribirla el
+  administrador o generarse sola; en ambos casos se muestra UNA SOLA VEZ en pantalla.
+  Se mantienen las reglas: no puede quitarse a sí mismo el rol, ni desactivarse, ni dejar al
+  sistema sin administradores activos, ni restablecer su propia contraseña desde ahí.
+  Al restablecer la contraseña se cierran las sesiones abiertas del empleado.
+- Clientes (operador y administrador): lista con búsqueda, filtro por estado y conteo de tarjetas;
+  detalle con sus dispositivos (solo estado y actividad; el operador NO ve alertas del cliente);
+  suspender (con motivo obligatorio) y reactivar. Suspender bloquea el ingreso y cierra sesiones.
+- Auditoría (SOLO administrador): registro de quién hizo qué y cuándo (altas/ediciones de
+  empleados, restablecimientos de contraseña, suspensiones y reactivaciones), con búsqueda y filtro.
+  Las contraseñas NUNCA se guardan en la auditoría.
+
+[ ] 1. Activa tu entorno virtual (como siempre).
+
+[ ] 2. Crea y aplica la migración (agrega la tabla de auditoría)
+        python manage.py makemigrations auditoria
+        python manage.py migrate
+    Debe crear: auditoria/0001_initial.
+    Si dice "No changes detected", revisa que config/settings/base.py tenga
+    "apps.auditoria" dentro del bloque "apps-carpulse".
+
+[ ] 3. Corre las pruebas (deben pasar las 283)
+        python manage.py test --settings=config.settings.test
+    Si alguna falla, pégame la salida completa.
+
+[ ] 4. Levanta el servidor
+        python manage.py runserver
+
+[ ] 5. Prueba como ADMINISTRADOR
+    a) /gestion/ -> el panel muestra Clientes, Empleados y Auditoría.
+    b) Empleados -> "Nuevo empleado": déjalo sin contraseña. Al guardar verás la contraseña
+       generada UNA vez. Recarga la página: ya no aparece.
+    c) Cierra sesión y entra con ese empleado (correo + contraseña mostrada). Funciona.
+    d) Vuelve como administrador, abre al empleado y usa "Restablecer contraseña":
+       la anterior deja de servir y su sesión abierta se cierra.
+    e) Intenta quitarte a ti mismo el rol de administrador: debe rechazarlo.
+    f) Auditoría: aparecen "Empleado creado" y "Contraseña restablecida", con quién y cuándo.
+
+[ ] 6. Prueba como OPERADOR
+    a) /gestion/ muestra solo Clientes (no Empleados ni Auditoría).
+    b) /gestion/empleados/ y /gestion/auditoria/ responden 403.
+    c) Clientes -> abre un cliente: ve sus tarjetas, pero NO el historial de alertas.
+    d) Suspende al cliente SIN motivo: lo rechaza. Con motivo: queda "Suspendido".
+    e) Con ese cliente, intenta iniciar sesión en /cuentas/login/: debe impedirlo.
+       Si tenía la sesión abierta, se cierra.
+    f) Reactívalo y comprueba que vuelve a entrar.
+
+[ ] 7. Revisa la Auditoría como administrador: deben figurar la suspensión (con el motivo) y la
+    reactivación hechas por el operador.
+
+[ ] 8. Guarda en Git (la migración nueva SÍ va al repositorio; .env NO)
+        git add -A
+        git commit -m "Fase 4: personal, clientes y auditoria"
+
+[ ] 9. Avísame el resultado de los pasos 2, 3, 5 y 6.
+
+Notas
+-----
+- Los respaldos de lo que el script reemplazó están en .respaldo/AAAAMMDD-HHMMSS/.
+- Para regenerar esta fase: ./generar-fase4.sh -f
+- Cualquier cuenta de empleado creada aquí queda con el correo ya verificado.

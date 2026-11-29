@@ -18,8 +18,11 @@
 
 <div class="list-group">
   <a class="list-group-item list-group-item-action" href="{% url 'gestion:dispositivos' %}">Dispositivos</a>
+  <a class="list-group-item list-group-item-action" href="{% url 'gestion:clientes' %}">Clientes</a>
   {% if es_administrador %}
     <a class="list-group-item list-group-item-action" href="{% url 'gestion:lotes' %}">Lotes de tarjetas</a>
+    <a class="list-group-item list-group-item-action" href="{% url 'gestion:empleados' %}">Empleados</a>
+    <a class="list-group-item list-group-item-action" href="{% url 'gestion:auditoria' %}">Auditoría</a>
     <a class="list-group-item list-group-item-action" href="{% url 'gestion:configuracion' %}">Configuración de la plataforma</a>
   {% endif %}
 </div>

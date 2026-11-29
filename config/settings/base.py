@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "apps.clientes",
     "apps.portal",
     # >>> apps-carpulse
+    "apps.auditoria",
     "apps.telemetria",
     "apps.vehiculos",
     "apps.dispositivos",
