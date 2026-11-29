@@ -7,6 +7,7 @@ from django.views.generic import TemplateView
 from apps.core.models import ClaveRecurso, ConfiguracionPlataforma, RecursoGrafico
 from apps.core.services import plataforma as servicio
 from apps.core.utiles import mensaje_de
+from apps.dispositivos.selectors.dispositivos import resumen_dispositivos
 from apps.portal.gestion.forms import ConfiguracionPlataformaForm, QuitarRecursoForm, RecursoGraficoForm
 from apps.portal.mixins import AdministradorRequeridoMixin, OperadorRequeridoMixin
 from apps.usuarios.constants import GRUPO_ADMINISTRADOR
@@ -18,6 +19,7 @@ class PanelView(OperadorRequeridoMixin, TemplateView):
     def get_context_data(self, **kwargs):
         contexto = super().get_context_data(**kwargs)
         contexto["es_administrador"] = self.request.user.tiene_algun_rol((GRUPO_ADMINISTRADOR,))
+        contexto["resumen"] = resumen_dispositivos()
         return contexto
 
 

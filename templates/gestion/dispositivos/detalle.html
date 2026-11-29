@@ -1,0 +1,87 @@
+{% extends "layouts/panel.html" %}
+
+{% block titulo %}{{ dispositivo.serial }} · {{ nombre_plataforma }}{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0"><code>{{ dispositivo.serial }}</code> {% include "components/estado_dispositivo.html" with d=dispositivo %}</h1>
+  <a class="btn btn-outline-primary btn-sm" href="{% url 'gestion:dispositivos' %}">Volver a dispositivos</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h5">Información</h2>
+      <dl class="row mb-0">
+        <dt class="col-sm-5">Lote</dt><dd class="col-sm-7">{{ dispositivo.lote.nombre }}</dd>
+        <dt class="col-sm-5">Cliente</dt>
+        <dd class="col-sm-7">{% if dispositivo.cliente %}{{ dispositivo.cliente.nombre_visible }}<div class="small text-body-secondary">{{ dispositivo.cliente.correo }}</div>{% else %}—{% endif %}</dd>
+        <dt class="col-sm-5">Vinculado el</dt><dd class="col-sm-7">{% if dispositivo.vinculado_en %}{{ dispositivo.vinculado_en|date:"d/m/Y H:i" }}{% else %}—{% endif %}</dd>
+        <dt class="col-sm-5">Última sincronización</dt><dd class="col-sm-7">{% if dispositivo.ultima_sincronizacion %}{{ dispositivo.ultima_sincronizacion|date:"d/m/Y H:i" }}{% else %}Nunca{% endif %}</dd>
+        <dt class="col-sm-5">Firmware</dt><dd class="col-sm-7">{{ dispositivo.firmware_version|default:"—" }}</dd>
+        <dt class="col-sm-5">Protocolo</dt><dd class="col-sm-7">{{ dispositivo.protocolo|default_if_none:"—" }}</dd>
+        {% if dispositivo.bloqueado %}
+        <dt class="col-sm-5">Bloqueado desde</dt><dd class="col-sm-7">{{ dispositivo.bloqueado_en|date:"d/m/Y H:i" }}</dd>
+        <dt class="col-sm-5">Motivo</dt><dd class="col-sm-7">{{ dispositivo.bloqueado_motivo }}</dd>
+        {% endif %}
+      </dl>
+    </div></div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="h5">Acciones</h2>
+      {% if dispositivo.bloqueado %}
+        <form method="post" action="{% url 'gestion:dispositivo_desbloquear' dispositivo.pk %}" class="mb-3">
+          {% csrf_token %}
+          <button class="btn btn-success" type="submit">Desbloquear</button>
+        </form>
+      {% else %}
+        <form method="post" action="{% url 'gestion:dispositivo_bloquear' dispositivo.pk %}" class="mb-3">
+          {% csrf_token %}
+          <label class="form-label" for="{{ form_bloqueo.motivo.id_for_label }}">Motivo del bloqueo</label>
+          <div class="input-group">
+            {{ form_bloqueo.motivo }}
+            <button class="btn btn-danger" type="submit">Bloquear</button>
+          </div>
+        </form>
+      {% endif %}
+
+      {% if es_administrador and dispositivo.cliente %}
+        <hr>
+        <form method="post" action="{% url 'gestion:dispositivo_desvincular' dispositivo.pk %}">
+          {% csrf_token %}
+          <p class="small text-body-secondary mb-2">Solo administradores. El dispositivo quedará disponible para registrarse de nuevo.</p>
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" name="confirmar" id="confirmar" required>
+            <label class="form-check-label" for="confirmar">{{ form_desvincular.confirmar.label }}</label>
+          </div>
+          <input class="form-control mb-2" type="text" name="nota" maxlength="250" placeholder="Nota (opcional)">
+          <button class="btn btn-outline-danger" type="submit">Desvincular</button>
+        </form>
+      {% endif %}
+    </div></div>
+  </div>
+</div>
+
+<div class="card mt-4"><div class="card-body">
+  <h2 class="h5">Historial del dispositivo</h2>
+  <ul class="list-group list-group-flush">
+    {% for e in eventos %}
+      <li class="list-group-item px-0">
+        <div class="d-flex justify-content-between gap-3">
+          <strong>{{ e.get_tipo_display }}</strong>
+          <span class="text-body-secondary small">{{ e.creado_en|date:"d/m/Y H:i" }}</span>
+        </div>
+        <div class="small text-body-secondary">
+          {% if e.actor %}Por {{ e.actor.nombre_completo }}{% else %}Sistema{% endif %}
+          {% if e.cliente %} · Cliente: {{ e.cliente.nombre_visible }}{% endif %}
+          {% if e.nota %} · {{ e.nota }}{% endif %}
+        </div>
+      </li>
+    {% empty %}
+      <li class="list-group-item px-0 text-body-secondary">Sin eventos.</li>
+    {% endfor %}
+  </ul>
+</div></div>
+{% endblock %}

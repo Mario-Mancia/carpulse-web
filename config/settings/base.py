@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "apps.clientes",
     "apps.portal",
     # >>> apps-carpulse
+    "apps.dispositivos",
     # <<< apps-carpulse
 ]
 
@@ -218,4 +219,5 @@ LOGGING = {
 }
 
 # >>> ajustes-carpulse
+CODIGO_TARJETA_CLAVE = os.getenv("CODIGO_TARJETA_CLAVE") or SECRET_KEY
 # <<< ajustes-carpulse

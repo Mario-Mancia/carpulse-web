@@ -1,0 +1,53 @@
+{% extends "layouts/panel.html" %}
+
+{% block titulo %}Tarjetas generadas · {{ nombre_plataforma }}{% endblock %}
+
+{% block contenido %}
+<div class="alert alert-warning">
+  <strong>Guarda estos códigos ahora.</strong> No se vuelven a mostrar: en la base de datos solo queda una huella que no permite recuperarlos.
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">{{ lote.nombre }} · {{ tarjetas|length }} tarjeta{{ tarjetas|length|pluralize }}</h1>
+  <div class="d-flex gap-2">
+    <button class="btn btn-primary" type="button" id="descargar-csv">Descargar CSV</button>
+    <button class="btn btn-outline-primary" type="button" onclick="window.print()">Imprimir</button>
+    <a class="btn btn-outline-secondary" href="{% url 'gestion:lotes' %}">Terminé</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr><th>#</th><th>Serial</th><th>Código</th></tr></thead>
+      <tbody>
+      {% for serial, codigo in tarjetas %}
+        <tr><td>{{ forloop.counter }}</td><td><code>{{ serial }}</code></td><td><code>{{ codigo }}</code></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{{ csv_texto|json_script:"datos-csv" }}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var boton = document.getElementById("descargar-csv");
+    if (!boton) { return; }
+    boton.addEventListener("click", function () {
+      var texto = JSON.parse(document.getElementById("datos-csv").textContent);
+      var blob = new Blob(["﻿" + texto], { type: "text/csv;charset=utf-8" });
+      var enlace = document.createElement("a");
+      enlace.href = URL.createObjectURL(blob);
+      enlace.download = "tarjetas-{{ lote.nombre|slugify }}.csv";
+      document.body.appendChild(enlace);
+      enlace.click();
+      document.body.removeChild(enlace);
+      URL.revokeObjectURL(enlace.href);
+    });
+  })();
+</script>
+{% endblock %}

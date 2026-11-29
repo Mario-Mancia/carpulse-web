@@ -5,9 +5,19 @@
 {% block contenido %}
 <h1 class="h3">Gestión</h1>
 <p class="text-body-secondary">Sesión de {{ user.nombre_completo }}.</p>
-{% if es_administrador %}
-<div class="list-group">
-  <a class="list-group-item list-group-item-action" href="{% url 'gestion:configuracion' %}">Configuración de la plataforma</a>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-3"><div class="text-body-secondary small">Dispositivos</div><div class="h4 mb-0">{{ resumen.total }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-3"><div class="text-body-secondary small">Vinculados</div><div class="h4 mb-0">{{ resumen.vinculados }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-3"><div class="text-body-secondary small">Bloqueados</div><div class="h4 mb-0">{{ resumen.bloqueados }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-3"><div class="text-body-secondary small">Sincronizaron en 24 h</div><div class="h4 mb-0">{{ resumen.activos_24h }}</div></div></div></div>
 </div>
-{% endif %}
+
+<div class="list-group">
+  <a class="list-group-item list-group-item-action" href="{% url 'gestion:dispositivos' %}">Dispositivos</a>
+  {% if es_administrador %}
+    <a class="list-group-item list-group-item-action" href="{% url 'gestion:lotes' %}">Lotes de tarjetas</a>
+    <a class="list-group-item list-group-item-action" href="{% url 'gestion:configuracion' %}">Configuración de la plataforma</a>
+  {% endif %}
+</div>
 {% endblock %}
