@@ -17,21 +17,23 @@
   {% include "components/selector_periodo.html" %}
 </div>
 
-<div class="row g-3 mb-4 rejilla-animada">
+<p class="titular-metricas">{{ titular }}</p>
+
+<div class="row g-4 mb-5 rejilla-animada">
   <div class="col-6 col-lg-3">{% include "components/kpi.html" with etiqueta="Alertas" valor=kpi.alertas icono="notifications" %}</div>
   <div class="col-6 col-lg-3">{% include "components/kpi.html" with etiqueta="Críticas" valor=kpi.criticas icono="error" tono="ok" peligro_si=kpi.criticas %}</div>
   <div class="col-6 col-lg-3">{% include "components/kpi.html" with etiqueta="Rendimiento promedio" valor=kpi.rendimiento icono="local_gas_station" menor=True %}</div>
   <div class="col-6 col-lg-3">{% include "components/kpi.html" with etiqueta="Gasto registrado" valor=kpi.gasto icono="payments" menor=True %}</div>
 </div>
 
-<div class="row g-4">
-  <div class="col-12">{% include "components/grafica.html" with g=graficas.alertas vacio="Sin alertas en este periodo. ¡Buena señal!" %}</div>
-  <div class="col-lg-6">{% include "components/grafica.html" with g=graficas.tipos vacio="Sin alertas en este periodo." %}</div>
-  <div class="col-lg-6">{% include "components/grafica.html" with g=graficas.rendimiento vacio="Registra al menos dos recargas con el tanque lleno para ver el rendimiento." %}</div>
-  <div class="col-lg-6">{% include "components/grafica.html" with g=graficas.gasto vacio="Aún no hay recargas ni servicios con costo en este periodo." %}</div>
-  <div class="col-lg-6">{% include "components/grafica.html" with g=graficas.km vacio="Sin registros de kilometraje en este periodo." %}</div>
+<div class="secciones-grafica">
+  {% include "components/grafica_explicada.html" with g=graficas.alertas vacio="Sin alertas en este periodo. ¡Buena señal!" %}
+  {% include "components/grafica_explicada.html" with g=graficas.tipos vacio="Sin alertas en este periodo." %}
+  {% include "components/grafica_explicada.html" with g=graficas.rendimiento vacio="Registra al menos dos recargas con el tanque lleno para ver el rendimiento." %}
+  {% include "components/grafica_explicada.html" with g=graficas.gasto vacio="Aún no hay recargas ni servicios con costo en este periodo." %}
+  {% include "components/grafica_explicada.html" with g=graficas.km vacio="Sin registros de kilometraje en este periodo." %}
 </div>
-<p class="small text-body-secondary mt-3 mb-0">Los datos de rendimiento, gasto y kilometraje salen de lo que registras en <a href="{% url 'customer:control' vehiculo.pk %}">Control y mantenimiento</a>; las alertas, de tu dispositivo.</p>
+<p class="small text-body-secondary mt-4 mb-0">Los datos de rendimiento, gasto y kilometraje salen de lo que registras en <a href="{% url 'customer:control' vehiculo.pk %}">Control y mantenimiento</a>; las alertas, de tu dispositivo.</p>
 {% endblock %}
 
 {% block scripts_panel %}<script src="{% static 'js/graficas.js' %}" defer></script>{% endblock %}

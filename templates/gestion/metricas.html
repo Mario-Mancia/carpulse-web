@@ -5,7 +5,13 @@
 {% block estilos_panel %}<link href="{% static 'css/graficas.css' %}" rel="stylesheet">{% endblock %}
 
 {% block contenido %}
-<a class="volver btn btn-link btn-sm px-0" href="{% url 'gestion:panel' %}"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>Volver a gestión</a>
+<a class="volver btn btn-link btn-sm px-0 no-imprimir" href="{% url 'gestion:panel' %}"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>Volver a gestión</a>
+
+<div class="solo-impresion">
+  <p class="mb-0">{{ nombre_plataforma }} · Informe de métricas</p>
+  <p class="mb-0">Periodo: del {{ desde|date:"d/m/Y" }} al {{ hasta|date:"d/m/Y" }}. Generado el {% now "d/m/Y H:i" %}.</p>
+</div>
+
 <div class="encabezado-pagina">
   <div class="d-flex align-items-center gap-3 min-w-0">
     <span class="icono-encabezado"><span class="material-symbols-rounded" aria-hidden="true">monitoring</span></span>
@@ -14,24 +20,36 @@
       <p class="text-body-secondary mb-0">Del {{ desde|date:"d/m/Y" }} al {{ hasta|date:"d/m/Y" }}. Solo cifras agrupadas.</p>
     </div>
   </div>
-  {% include "components/selector_periodo.html" %}
+  <div class="d-flex flex-wrap align-items-center gap-2 no-imprimir">
+    {% include "components/selector_periodo.html" %}
+    <button type="button" class="btn btn-outline-primary btn-sm" data-imprimir title="Se abre la impresión del navegador: elige «Guardar como PDF»"><span class="material-symbols-rounded" aria-hidden="true">picture_as_pdf</span>Exportar PDF</button>
+  </div>
 </div>
 
-<div class="row g-3 mb-4 rejilla-animada">
-  <div class="col-6 col-lg-3">{% include "components/kpi.html" with etiqueta="Clientes nuevos" valor=kpi.clientes_nuevos icono="person_add" %}</div>
-  <div class="col-6 col-lg-3">{% include "components/kpi.html" with etiqueta="Dispositivos vinculados" valor=kpi.vinculaciones icono="link" %}</div>
-  <div class="col-6 col-lg-3">{% include "components/kpi.html" with etiqueta="Sincronizaciones" valor=kpi.sincronizaciones icono="sync" %}</div>
-  <div class="col-6 col-lg-3">{% include "components/kpi.html" with etiqueta="Alertas críticas" valor=kpi.criticas icono="error" tono="ok" peligro_si=kpi.criticas %}</div>
+<section class="lectura-rapida" aria-labelledby="titulo-lectura">
+  <h2 id="titulo-lectura" class="h5"><span class="material-symbols-rounded" aria-hidden="true">lightbulb</span>Lo más importante del periodo</h2>
+  <ul>
+    {% for frase in lectura %}<li>{{ frase }}</li>{% endfor %}
+  </ul>
+  <p class="small text-body-secondary mb-0">Cada cifra se compara con el periodo anterior de la misma duración.</p>
+</section>
+
+<div class="row g-4 mb-5 rejilla-animada">
+  {% for t in tarjetas %}<div class="col-6 col-lg-3">{% include "components/kpi_comparado.html" %}</div>{% endfor %}
 </div>
 
-<div class="row g-4">
-  <div class="col-12">{% include "components/grafica.html" with g=graficas.alertas vacio="No llegaron alertas en este periodo." %}</div>
-  <div class="col-lg-6">{% include "components/grafica.html" with g=graficas.sincronizaciones vacio="No hubo sincronizaciones en este periodo." %}</div>
-  <div class="col-lg-6">{% include "components/grafica.html" with g=graficas.altas vacio="No hubo altas en este periodo." %}</div>
-  <div class="col-lg-6">{% include "components/grafica.html" with g=graficas.tipos vacio="No llegaron alertas en este periodo." %}</div>
+<h2 class="h4 mb-3 titulo-bloque">Alertas</h2>
+<div class="row g-4 mb-5">
+  <div class="col-lg-7">{% include "components/grafica.html" with g=graficas.alertas vacio="No llegaron alertas en este periodo." %}</div>
+  <div class="col-lg-5">{% include "components/grafica.html" with g=graficas.tipos vacio="No llegaron alertas en este periodo." %}</div>
+</div>
+
+<h2 class="h4 mb-3 titulo-bloque">Dispositivos</h2>
+<div class="row g-4 mb-5">
+  <div class="col-lg-6">{% include "components/grafica.html" with g=graficas.flota vacio="Aún no hay dispositivos vinculados." %}</div>
   <div class="col-lg-6">
     <div class="card h-100"><div class="card-body">
-      <h2 class="titulo-tarjeta mb-1"><span class="material-symbols-rounded" aria-hidden="true">memory</span>Dispositivos por estado</h2>
+      <h3 class="titulo-tarjeta mb-1"><span class="material-symbols-rounded" aria-hidden="true">memory</span>Dispositivos por estado</h3>
       <p class="small text-body-secondary mb-3">Cómo se reparten las {{ total_dispositivos }} tarjetas que existen hoy.</p>
       {% if total_dispositivos %}
         <div class="barra-segmentada" role="img" aria-label="Reparto de dispositivos por estado">
@@ -46,6 +64,25 @@
     </div></div>
   </div>
 </div>
+
+<h2 class="h4 mb-3 titulo-bloque">Crecimiento y actividad</h2>
+<div class="row g-4 mb-5">
+  <div class="col-lg-6">{% include "components/grafica.html" with g=graficas.sincronizaciones vacio="No hubo sincronizaciones en este periodo." %}</div>
+  <div class="col-lg-6">{% include "components/grafica.html" with g=graficas.altas vacio="No hubo altas en este periodo." %}</div>
+</div>
+
+<h2 class="h4 mb-3 titulo-bloque">Soporte</h2>
+<div class="card mb-4"><div class="card-body">
+  <div class="resumen-soporte">
+    <div><div class="cifra-grande {% if soporte.sin_asignar %}cifra-alerta{% endif %}">{{ soporte.sin_asignar }}</div><div class="cifra-texto">Sin responsable</div></div>
+    <div><div class="cifra-grande">{{ soporte.abiertos }}</div><div class="cifra-texto">Abiertos</div></div>
+    <div><div class="cifra-grande">{{ soporte.en_proceso }}</div><div class="cifra-texto">En proceso</div></div>
+    <div><div class="cifra-grande">{{ soporte.esperando }}</div><div class="cifra-texto">Esperando al cliente</div></div>
+    <div><div class="cifra-grande">{{ soporte.promedio }}</div><div class="cifra-texto">Calificación promedio{% if soporte.calificados %} ({{ soporte.calificados }}){% endif %}</div></div>
+    <div><div class="cifra-grande">{{ soporte.satisfechos }}</div><div class="cifra-texto">Clientes satisfechos</div></div>
+  </div>
+  <p class="small text-body-secondary mt-3 mb-0 no-imprimir"><a href="{% url 'gestion:tickets' %}">Ir a los tickets de soporte</a></p>
+</div></div>
 {% endblock %}
 
 {% block scripts_panel %}<script src="{% static 'js/graficas.js' %}" defer></script>{% endblock %}

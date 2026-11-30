@@ -6,6 +6,11 @@ from apps.clientes.models import Cliente
 from apps.core.series import MES, SEMANA, a_fecha
 
 
+def clientes_entre(desde, hasta):
+    """Cuántos clientes se registraron en [desde, hasta)."""
+    return Cliente.objects.filter(creado_en__gte=desde, creado_en__lt=hasta).count()
+
+
 def clientes_por_cubeta(desde, agrupar):
     funcion = TruncMonth if agrupar == MES else TruncWeek if agrupar == SEMANA else TruncDate
     filas = (

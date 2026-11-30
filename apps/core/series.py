@@ -12,7 +12,9 @@ DIA = "dia"
 SEMANA = "semana"
 MES = "mes"
 MESES = ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
-TONOS = ("s1", "s2", "critica", "advertencia", "info", "neutro")
+TONOS = ("s1", "s2", "s3", "s4", "s5", "critica", "advertencia", "info", "neutro")
+TONOS_DONA = ("s1", "s2", "s3", "s4", "s5")  # los trozos de una dona; lo que sobra se junta en "Otras" (neutro)
+MAXIMO_TROZOS_DONA = len(TONOS_DONA)
 
 
 def periodo_valido(valor, defecto):
@@ -99,12 +101,19 @@ def valores_por_cubeta(fechas, por_cubeta, campo):
     return [(por_cubeta.get(f) or {}).get(campo, 0) or 0 for f in fechas]
 
 
+def ayuda(que_ves="", como_leerlo="", para_ti=""):
+    """Los tres textos que explican una gráfica en palabras sencillas (None si no hay ninguno)."""
+    textos = {"que_ves": que_ves, "como_leerlo": como_leerlo, "para_ti": para_ti}
+    return textos if any(textos.values()) else None
+
+
 def grafica(id_, tipo, titulo, etiquetas, series, *, titulos=None, subtitulo="", icono="bar_chart",
-            encabezado="Periodo", prefijo="", sufijo="", decimales=0, descripcion=""):
+            encabezado="Periodo", prefijo="", sufijo="", decimales=0, descripcion="", ayuda=None):
     """Datos de una gráfica.
 
-    tipo: "columnas" (apiladas si hay varias series), "barras" (horizontales) o "linea".
+    tipo: "columnas" (apiladas si hay varias series), "barras" (horizontales), "linea" o "dona".
     series: [{"nombre": str, "tono": uno de TONOS, "valores": [números]}].
+    ayuda: opcional, el resultado de ayuda(): qué se ve, cómo leerlo y qué significa para la persona.
     """
     titulos = list(titulos or etiquetas)
     listas = []
@@ -129,6 +138,7 @@ def grafica(id_, tipo, titulo, etiquetas, series, *, titulos=None, subtitulo="",
         "subtitulo": subtitulo,
         "icono": icono,
         "descripcion": descripcion or titulo,
+        "ayuda": ayuda,
         "vacia": vacia,
         "series": listas,
         "tabla": {
@@ -144,3 +154,48 @@ def grafica(id_, tipo, titulo, etiquetas, series, *, titulos=None, subtitulo="",
             "decimales": decimales,
         },
     }
+
+
+def dona(id_, titulo, partes, *, unidad="alertas", encabezado="Tipo", subtitulo="", icono="donut_large",
+         descripcion="", ayuda=None):
+    """Gráfica de dona: un todo repartido en trozos.
+
+    partes: [(nombre, cantidad)] o [(nombre, cantidad, tono)] de mayor a menor. Los primeros MAXIMO_TROZOS_DONA llevan
+    su propio color (el tono indicado o uno por orden) y el resto se junta en "Otras". Cada trozo trae también su
+    porcentaje (la lista de al lado de la dona lo muestra).
+    """
+    elementos = [(p[0], float(p[1] or 0), p[2] if len(p) > 2 else None) for p in partes if p[1]]
+    principales = elementos[:MAXIMO_TROZOS_DONA]
+    nombres = [e[0] for e in principales]
+    valores = [e[1] for e in principales]
+    tonos = [e[2] or TONOS_DONA[i] for i, e in enumerate(principales)]
+    resto = sum(e[1] for e in elementos[MAXIMO_TROZOS_DONA:])
+    if resto:
+        nombres.append("Otras")
+        valores.append(resto)
+        tonos.append("neutro")
+    total = sum(valores)
+    g = grafica(
+        id_, "dona", titulo, nombres,
+        [{"nombre": unidad.capitalize(), "tono": "s1", "valores": valores}],
+        subtitulo=subtitulo, icono=icono, encabezado=encabezado, descripcion=descripcion, ayuda=ayuda,
+    )
+    trozos = [
+        {
+            "nombre": nombre,
+            "valor": valor,
+            "texto": numero_texto(valor),
+            "tono": tono,
+            "pct": round(valor * 100 / total) if total else 0,
+        }
+        for nombre, valor, tono in zip(nombres, valores, tonos)
+    ]
+    g["partes"] = trozos
+    g["total_texto"] = numero_texto(total)
+    g["datos"]["partes"] = trozos
+    g["datos"]["centro"] = {"valor": numero_texto(total), "texto": unidad}
+    g["tabla"] = {
+        "cabeceras": [encabezado, unidad.capitalize(), "Porcentaje"],
+        "filas": [[t["nombre"], t["texto"], f"{t['pct']}%"] for t in trozos],
+    }
+    return g

@@ -13,6 +13,11 @@
     var GROSOR_MAXIMO = 24;
     var HUECO = 2;
 
+    /** Cuánto se agranda el texto cuando la persona activó "Texto grande" (afecta márgenes y etiquetas). */
+    function factorTexto() {
+        return typeof document !== "undefined" && document.documentElement.getAttribute("data-texto") === "grande" ? 1.25 : 1;
+    }
+
     // ---------- Utilidades puras ----------
 
     function agrupar(texto) {
@@ -155,13 +160,13 @@
         esc.marcas.forEach(function (marca) {
             mayor = Math.max(mayor, formato(marca, esc.decimales, prefijo).length);
         });
-        return 14 + mayor * 7;
+        return 14 + mayor * 7 * factorTexto();
     }
 
     function etiquetasX(svg, etiquetas, posicion, anchoDisponible, y) {
         var largo = 0;
         etiquetas.forEach(function (e) { largo = Math.max(largo, e.length); });
-        var ocupa = largo * 6.4 + 14;
+        var ocupa = largo * 6.4 * factorTexto() + 14;
         var cada = Math.max(1, Math.ceil((ocupa * etiquetas.length) / anchoDisponible));
         etiquetas.forEach(function (texto, i) {
             if (i % cada !== 0) { return; }
@@ -179,7 +184,7 @@
             return sumar(datos.series.map(function (s) { return s.valores[i]; }));
         });
         var esc = escala(0, maximoDe(totales), datos.decimales === 0);
-        var m = { t: 12, r: 8, b: 28, l: margenIzquierdo(esc, datos.prefijo) };
+        var m = { t: 12, r: 8, b: 28 * factorTexto(), l: margenIzquierdo(esc, datos.prefijo) };
         var svg = el("svg", { viewBox: "0 0 " + ancho + " " + alto, width: ancho, height: alto, "aria-hidden": "true", focusable: "false" });
         var y = ejeY(svg, esc, m, ancho, alto, datos.prefijo);
         var banda = (ancho - m.l - m.r) / n;
@@ -235,7 +240,7 @@
         var maximo = maximoDe(todos);
         var desdeCero = minimo <= maximo * 0.5;
         var esc = escala(desdeCero ? Math.min(0, minimo) : minimo, maximo, datos.decimales === 0);
-        var m = { t: 14, r: 14, b: 28, l: margenIzquierdo(esc, datos.prefijo) };
+        var m = { t: 14, r: 14, b: 28 * factorTexto(), l: margenIzquierdo(esc, datos.prefijo) };
         var svg = el("svg", { viewBox: "0 0 " + ancho + " " + alto, width: ancho, height: alto, "aria-hidden": "true", focusable: "false" });
         var y = ejeY(svg, esc, m, ancho, alto, datos.prefijo);
         var relleno = 12;
@@ -314,7 +319,66 @@
         contenedor.insertBefore(svg, contenedor.firstChild);
     }
 
-    var TIPOS = { columnas: columnas, linea: linea, barras: barras };
+    /** Un trozo de dona: sector entre dos ángulos (en radianes) y dos radios. */
+    function sector(cx, cy, radioExterior, radioInterior, inicio, fin) {
+        var x1 = cx + radioExterior * Math.cos(inicio);
+        var y1 = cy + radioExterior * Math.sin(inicio);
+        var x2 = cx + radioExterior * Math.cos(fin);
+        var y2 = cy + radioExterior * Math.sin(fin);
+        var x3 = cx + radioInterior * Math.cos(fin);
+        var y3 = cy + radioInterior * Math.sin(fin);
+        var x4 = cx + radioInterior * Math.cos(inicio);
+        var y4 = cy + radioInterior * Math.sin(inicio);
+        var grande = fin - inicio > Math.PI ? 1 : 0;
+        return "M" + x1 + "," + y1 + "A" + radioExterior + "," + radioExterior + " 0 " + grande + " 1 " + x2 + "," + y2 +
+            "L" + x3 + "," + y3 + "A" + radioInterior + "," + radioInterior + " 0 " + grande + " 0 " + x4 + "," + y4 + "Z";
+    }
+
+    function dona(contenedor, datos, tooltip) {
+        var partes = datos.partes || [];
+        if (!partes.length) { return; }
+        var lado = Math.max(Math.min(contenedor.clientWidth, 300), 200);
+        var cx = lado / 2;
+        var cy = lado / 2;
+        var exterior = lado / 2 - 4;
+        var interior = exterior * 0.62;
+        var total = sumar(partes.map(function (p) { return p.valor; }));
+        var svg = el("svg", { viewBox: "0 0 " + lado + " " + lado, width: lado, height: lado, "aria-hidden": "true", focusable: "false" });
+
+        function atender(nodo, parte) {
+            function mostrar(evento) {
+                var caja = contenedor.getBoundingClientRect();
+                tooltip.mostrar(parte.nombre, [{ tono: parte.tono, nombre: datos.centro.texto, texto: parte.texto + " (" + parte.pct + "%)" }],
+                    evento.clientX - caja.left, evento.clientY - caja.top);
+            }
+            nodo.addEventListener("pointerenter", mostrar);
+            nodo.addEventListener("pointermove", mostrar);
+            nodo.addEventListener("pointerleave", function () { tooltip.ocultar(); });
+        }
+
+        if (partes.length === 1) {
+            var anillo = el("circle", { cx: cx, cy: cy, r: (exterior + interior) / 2, "stroke-width": exterior - interior, class: "g-anillo g-trozo tono-" + partes[0].tono });
+            atender(anillo, partes[0]);
+            svg.appendChild(anillo);
+        } else {
+            var angulo = -Math.PI / 2;
+            var hueco = 0.025;
+            partes.forEach(function (parte) {
+                var ancho = (parte.valor / total) * 2 * Math.PI;
+                var inicio = angulo + hueco / 2;
+                var fin = Math.max(angulo + ancho - hueco / 2, inicio + 0.001);
+                var trozo = el("path", { d: sector(cx, cy, exterior, interior, inicio, fin), class: "g-trozo tono-" + parte.tono });
+                atender(trozo, parte);
+                svg.appendChild(trozo);
+                angulo += ancho;
+            });
+        }
+        svg.appendChild(el("text", { x: cx, y: cy + 4, "text-anchor": "middle", class: "g-centro-valor" }, datos.centro.valor));
+        svg.appendChild(el("text", { x: cx, y: cy + 24 * factorTexto(), "text-anchor": "middle", class: "g-centro-texto" }, datos.centro.texto));
+        contenedor.insertBefore(svg, contenedor.firstChild);
+    }
+
+    var TIPOS = { columnas: columnas, linea: linea, barras: barras, dona: dona };
 
     function dibujar(contenedor, datos) {
         var anterior = contenedor.querySelector("svg");
@@ -322,6 +386,7 @@
         var caja = contenedor.querySelector(".grafica-tooltip");
         if (caja) { contenedor.removeChild(caja); }
         var dibujo = TIPOS[datos.tipo];
+        contenedor.classList.toggle("grafica-dona", datos.tipo === "dona");
         if (!dibujo || !datos.etiquetas.length) { return; }
         dibujo(contenedor, datos, Tooltip(contenedor));
     }
@@ -334,13 +399,14 @@
             var datos;
             try { datos = JSON.parse(fuente.textContent); } catch (error) { return; }
             var anchoPrevio = 0;
-            function pintar() {
+            function pintar(forzar) {
                 var ancho = contenedor.clientWidth;
-                if (!ancho || ancho === anchoPrevio) { return; }
+                if (!ancho || (ancho === anchoPrevio && forzar !== true)) { return; }
                 anchoPrevio = ancho;
                 dibujar(contenedor, datos);
             }
             pintar();
+            document.addEventListener("texto:cambio", function () { pintar(true); });
             if (typeof ResizeObserver !== "undefined") {
                 var espera = null;
                 new ResizeObserver(function () {

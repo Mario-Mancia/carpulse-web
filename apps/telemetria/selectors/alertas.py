@@ -49,6 +49,22 @@ def conteo_de_vehiculo(vehiculo, dias=30):
     return conteo_por_vehiculo([vehiculo.pk], dias).get(vehiculo.pk, {"criticas": 0, "advertencias": 0})
 
 
+def alertas_importantes(vehiculo, dias=7, limite=60):
+    """Advertencias y críticas de los últimos `dias` días: primero las más graves y, entre iguales, las más recientes."""
+    desde = timezone.now() - timedelta(days=dias)
+    consulta = Alerta.objects.filter(vehiculo=vehiculo, ocurrida_en__gte=desde, severidad__gte=Severidad.ADVERTENCIA)
+    return list(consulta.order_by("-severidad", "-ocurrida_en", "-id")[:limite])
+
+
+def ultimas_por_tipo(vehiculo, tipos, limite=80):
+    """{tipo: la alerta más reciente de ese tipo}: lo último que informó el dispositivo de cada cosa."""
+    ultimas = {}
+    consulta = Alerta.objects.filter(vehiculo=vehiculo, tipo__in=list(tipos)).order_by("-ocurrida_en", "-id")
+    for alerta in consulta[:limite]:
+        ultimas.setdefault(alerta.tipo, alerta)
+    return ultimas
+
+
 def actividad_de_dispositivo(dispositivo, dias=30):
     """Solo cifras (sin detalle de alertas): es lo que ve el operador."""
     ahora = timezone.now()

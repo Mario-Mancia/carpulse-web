@@ -26,6 +26,11 @@
           <button type="button" class="btn btn-icono" data-alternar-tema aria-label="Cambiar a tema oscuro" aria-pressed="false">
             <span class="material-symbols-rounded icono-tema" aria-hidden="true">dark_mode</span>
           </button>
+          {% if panel != "gestion" %}
+          <button type="button" class="btn btn-icono" data-alternar-texto aria-label="Agrandar el texto" aria-pressed="false" title="Texto grande">
+            <span class="material-symbols-rounded" aria-hidden="true">text_increase</span>
+          </button>
+          {% endif %}
           {% if user.is_authenticated %}
           {% notificaciones_sin_leer as sin_leer %}
           <div class="dropdown campana" id="campana-notificaciones" data-url-recientes="{% url 'notificaciones:recientes' %}" data-url-contador="{% url 'notificaciones:contador' %}">
@@ -46,6 +51,7 @@
               <li class="px-3 py-2"><div class="fw-medium">{{ user.nombre_completo }}</div></li>
               <li><hr class="dropdown-divider"></li>
               {% if panel == "guest" %}<li><a class="dropdown-item" href="{% url 'redirigir' %}"><span class="material-symbols-rounded" aria-hidden="true">space_dashboard</span>Mi panel</a></li>{% endif %}
+              {% if panel == "customer" %}{% activo "customer:soporte" "customer:ticket_*" as a_soporte %}<li><a class="dropdown-item {{ a_soporte }}" href="{% url 'customer:soporte' %}"{% if a_soporte %} aria-current="page"{% endif %}><span class="material-symbols-rounded" aria-hidden="true">support_agent</span>Soporte</a></li>{% endif %}
               <li><a class="dropdown-item" href="{% url 'account_change_password' %}"><span class="material-symbols-rounded" aria-hidden="true">lock_reset</span>Cambiar contraseña</a></li>
               <li><hr class="dropdown-divider"></li>
               <li>

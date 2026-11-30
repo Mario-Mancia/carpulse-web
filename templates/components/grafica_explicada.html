@@ -1,0 +1,16 @@
+<section class="seccion-grafica" aria-labelledby="titulo-{{ g.id }}">
+  <div class="row g-4 g-xl-5 align-items-start">
+    <div class="col-lg-4">
+      <h2 class="h4 titulo-grafica" id="titulo-{{ g.id }}"><span class="material-symbols-rounded" aria-hidden="true">{{ g.icono }}</span>{{ g.titulo }}</h2>
+      {% if g.subtitulo %}<p class="text-body-secondary">{{ g.subtitulo }}</p>{% endif %}
+      {% if g.ayuda %}
+      <dl class="ayuda-grafica">
+        {% if g.ayuda.que_ves %}<dt>Qué estás viendo</dt><dd>{{ g.ayuda.que_ves }}</dd>{% endif %}
+        {% if g.ayuda.como_leerlo %}<dt>Cómo leerlo</dt><dd>{{ g.ayuda.como_leerlo }}</dd>{% endif %}
+      </dl>
+      {% if g.ayuda.para_ti %}<div class="para-ti"><span class="para-ti-titulo">Qué significa para ti</span>{{ g.ayuda.para_ti }}</div>{% endif %}
+      {% endif %}
+    </div>
+    <div class="col-lg-8"><div class="grafica-plana">{% include "components/grafica_cuerpo.html" %}</div></div>
+  </div>
+</section>

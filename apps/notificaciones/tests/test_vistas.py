@@ -22,7 +22,7 @@ class AccesoTests(TestCase):
             with self.subTest(nombre=nombre):
                 r = Client().get(reverse(f"notificaciones:{nombre}", args=args))
                 self.assertEqual(r.status_code, 302)
-                self.assertIn("/accounts/login/", r["Location"])
+                self.assertIn(reverse("account_login"), r["Location"])
 
     def test_las_acciones_exigen_sesion_y_post(self):
         c = Client()

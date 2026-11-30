@@ -24,7 +24,7 @@ class AccesoTests(TestCase):
             with self.subTest(url=url):
                 r = Client().get(url)
                 self.assertEqual(r.status_code, 302)
-                self.assertIn("/accounts/login/", r["Location"])
+                self.assertIn(reverse("account_login"), r["Location"])
 
     def test_el_cliente_no_entra_a_gestion(self):
         c = entrar(self.usuario)

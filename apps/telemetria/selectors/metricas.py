@@ -51,6 +51,15 @@ def conteo_alertas(consulta, desde):
     return consulta.filter(ocurrida_en__gte=desde).order_by().aggregate(**_por_severidad())
 
 
+def conteo_entre(consulta, desde, hasta):
+    """Como conteo_alertas, pero solo del rango [desde, hasta): sirve para comparar con el periodo anterior."""
+    return consulta.filter(ocurrida_en__gte=desde, ocurrida_en__lt=hasta).order_by().aggregate(**_por_severidad())
+
+
+def sincronizaciones_entre(desde, hasta):
+    return Sincronizacion.objects.filter(recibida_en__gte=desde, recibida_en__lt=hasta).count()
+
+
 def alertas_globales():
     return Alerta.objects.all()
 

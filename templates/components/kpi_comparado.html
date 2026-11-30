@@ -1,0 +1,7 @@
+<div class="card h-100"><div class="card-body py-3 kpi-comparado">
+  <div class="kpi-tarjeta">
+    <span class="kpi-icono {% if t.peligro %}peligro{% endif %}"><span class="material-symbols-rounded" aria-hidden="true">{{ t.icono }}</span></span>
+    <div><div class="kpi-etiqueta">{{ t.etiqueta }}</div><div class="kpi-valor">{{ t.c.actual }}</div></div>
+  </div>
+  <p class="delta delta-{{ t.c.clase }}"><span class="material-symbols-rounded" aria-hidden="true">{{ t.c.icono }}</span><span>{{ t.c.texto|capfirst }}</span></p>
+</div></div>

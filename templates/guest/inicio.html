@@ -1,15 +1,17 @@
 {% extends "layouts/guest.html" %}
+{% load static %}
 
 {% block titulo %}{{ nombre_plataforma }} · Monitoreo OBD2 de tu vehículo{% endblock %}
+{% block estilos %}<link href="{% static 'css/graficas.css' %}" rel="stylesheet">{% endblock %}
 
 {% block contenido %}
 <section class="heroe-cp{% if recursos.hero_inicio %} con-imagen{% endif %}"{% if recursos.hero_inicio %} style="--hero-imagen: url('{{ recursos.hero_inicio.url }}');"{% endif %}>
-  <div class="row align-items-center g-4">
+  <div class="row align-items-center g-5">
     <div class="col-lg-7">
       <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">monitor_heart</span>Monitoreo vehicular OBD2</span>
       <h1>{{ nombre_plataforma }}</h1>
-      <p class="lead mb-4">Monitoreo OBD2 de tu vehículo: alertas, historial y mantenimiento en un solo lugar.</p>
-      <div class="d-flex flex-wrap gap-2">
+      <p class="lead mb-4">Entiende cómo está tu vehículo de un vistazo: qué falla, qué hacer y cuándo toca su mantenimiento.</p>
+      <div class="d-flex flex-wrap gap-3">
         {% if not user.is_authenticated %}
           <a class="btn btn-primary btn-lg" href="{% url 'account_signup' %}"><span class="material-symbols-rounded" aria-hidden="true">person_add</span>Crear cuenta</a>
           <a class="btn btn-tonal btn-lg" href="{% url 'account_login' %}"><span class="material-symbols-rounded" aria-hidden="true">login</span>Ingresar</a>
@@ -21,80 +23,123 @@
       {% if not user.is_authenticated %}<p class="nota-hero">Para crear tu cuenta necesitas la tarjeta que viene con tu dispositivo.</p>{% endif %}
     </div>
     <div class="col-lg-5">
-      <div class="tablero-demo" role="img" aria-label="Ejemplo ilustrativo de cómo se ve un vehículo en el panel: temperatura del motor, batería y una alerta de combustible bajo">
+      <div class="tablero-demo" role="img" aria-label="Ejemplo ilustrativo del estado de un vehículo: todo en orden, temperatura del motor y batería normales">
         <div class="cabecera">
           <span class="vehiculo"><span class="material-symbols-rounded" aria-hidden="true">directions_car</span>Mi vehículo</span>
           <span class="etiqueta-ejemplo">Ejemplo</span>
         </div>
+        <div class="demo-semaforo"><span class="material-symbols-rounded" aria-hidden="true">check_circle</span><div><strong>Todo en orden</strong><div class="small">Sin alertas en los últimos 7 días</div></div></div>
         <div class="medidor">
           <span class="material-symbols-rounded" aria-hidden="true">thermostat</span>
           <div><div class="nombre">Temperatura del motor</div><div class="progress"><div class="progress-bar" style="width: 62%"></div></div></div>
           <span class="valor">92 °C</span>
         </div>
-        <div class="medidor">
+        <div class="medidor mb-0">
           <span class="material-symbols-rounded" aria-hidden="true">battery_charging_full</span>
           <div><div class="nombre">Batería</div><div class="progress"><div class="progress-bar" style="width: 80%"></div></div></div>
           <span class="valor">12,6 V</span>
         </div>
-        <div class="medidor">
-          <span class="material-symbols-rounded" aria-hidden="true">local_gas_station</span>
-          <div><div class="nombre">Combustible</div><div class="progress"><div class="progress-bar bg-warning" style="width: 14%"></div></div></div>
-          <span class="valor">14 %</span>
-        </div>
-        <div class="alerta-demo"><span class="material-symbols-rounded" aria-hidden="true">warning</span><span><strong>Nivel de combustible bajo</strong> · 14 % del tanque</span></div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="mt-5" aria-labelledby="titulo-beneficios">
-  <h2 class="titulo-seccion" id="titulo-beneficios">Lo que obtienes con {{ nombre_plataforma }}</h2>
-  <p class="subtitulo-seccion mb-4">Información clara de tu vehículo, sin necesidad de ser mecánico.</p>
-  <div class="rejilla-beneficios rejilla-animada">
-    <article class="beneficio-tarjeta">
-      <span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">notifications_active</span></span>
-      <h3>Alertas claras</h3>
-      <p>Temperatura del motor, batería, combustible bajo y códigos de falla, explicados en palabras sencillas y con su nivel de gravedad.</p>
-    </article>
-    <article class="beneficio-tarjeta">
-      <span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">history</span></span>
-      <h3>Historial de eventos</h3>
-      <p>Cada alerta queda guardada con su fecha para que puedas filtrar por tipo y gravedad y ver cómo evoluciona tu vehículo.</p>
-    </article>
-    <article class="beneficio-tarjeta">
-      <span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">build</span></span>
-      <h3>Mantenimiento al día</h3>
-      <p>Registra tus servicios y programa recordatorios por fecha o por kilometraje para no olvidar el próximo cambio.</p>
-    </article>
-    <article class="beneficio-tarjeta">
-      <span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">local_gas_station</span></span>
-      <h3>Combustible bajo control</h3>
-      <p>Anota tus recargas y consulta el rendimiento por tramo para saber cuánto te rinde cada tanque.</p>
-    </article>
-    <article class="beneficio-tarjeta">
-      <span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">speed</span></span>
-      <h3>Kilometraje al día</h3>
-      <p>Si tu vehículo informa el odómetro, {{ nombre_plataforma }} lo toma solo; si no, lo registras tú en un momento.</p>
-    </article>
-    <article class="beneficio-tarjeta">
-      <span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">directions_car</span></span>
-      <h3>Hasta {{ plataforma.max_vehiculos_por_cliente|default:3 }} vehículos</h3>
-      <p>Administra varios vehículos desde una sola cuenta, cada uno con su propia tarjeta y su propio historial.</p>
-    </article>
+<section class="seccion-aire" aria-labelledby="titulo-demo">
+  <div class="encabezado-seccion">
+    <h2 class="titulo-seccion" id="titulo-demo">Así se ve tu panel</h2>
+    <p class="subtitulo-seccion">Cuando tu tarjeta se conecta, tu panel te dice cómo está el vehículo y te explica cada aviso en palabras sencillas.</p>
+  </div>
+  <div class="demo-panel">
+    <span class="etiqueta-ejemplo">Ejemplo ilustrativo · datos inventados</span>
+    <div class="estado-hero nivel-aviso">
+      <span class="estado-hero-icono"><span class="material-symbols-rounded" aria-hidden="true">warning</span></span>
+      <div>
+        <p class="estado-hero-etiqueta">Cómo está tu vehículo</p>
+        <h3>Hay algo para revisar</h3>
+        <p class="estado-hero-texto">Tienes 1 advertencia. No es una emergencia, pero conviene atenderlo.</p>
+      </div>
+    </div>
+    <div class="row g-5 mt-1">
+      <div class="col-lg-7">
+        <article class="atencion-item nivel-warning">
+          <header>
+            <span class="atencion-icono"><span class="material-symbols-rounded" aria-hidden="true">warning</span></span>
+            <h3>Nivel de combustible bajo</h3>
+            <span class="badge text-bg-warning">Conviene revisarlo</span>
+          </header>
+          <p class="atencion-detalle">14 % del tanque</p>
+          <dl class="atencion-pasos">
+            <div><dt>Qué significa</dt><dd>Queda poco combustible en el tanque.</dd></div>
+            <div><dt>Qué puedes hacer</dt><dd>Planea recargar pronto.</dd></div>
+          </dl>
+        </article>
+        <div class="lecturas lecturas-demo">
+          <div class="lectura"><span class="lectura-icono"><span class="material-symbols-rounded" aria-hidden="true">thermostat</span></span><div><div class="lectura-nombre">Temperatura del motor</div><div class="lectura-valor">92 °C</div></div></div>
+          <div class="lectura"><span class="lectura-icono"><span class="material-symbols-rounded" aria-hidden="true">speed</span></span><div><div class="lectura-nombre">Kilometraje</div><div class="lectura-valor">84 320 km</div></div></div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="demo-dona">
+          <div class="dona-css" role="img" aria-label="Dona de ejemplo: 45 % temperatura del motor, 30 % combustible bajo, 25 % voltaje de la batería"><span class="dona-css-centro"><strong>20</strong>alertas</span></div>
+          <ul class="lista-partes dona-lista">
+            <li><span class="leyenda-muestra tono-s1"></span><span class="nombre">Temperatura del motor</span><strong>9</strong><span class="pct">45%</span></li>
+            <li><span class="leyenda-muestra tono-s2"></span><span class="nombre">Combustible bajo</span><strong>6</strong><span class="pct">30%</span></li>
+            <li><span class="leyenda-muestra tono-s3"></span><span class="nombre">Voltaje de la batería</span><strong>5</strong><span class="pct">25%</span></li>
+          </ul>
+          <p class="para-ti">Una dona te muestra qué avisos se repiten más. Si uno se repite mucho, vale la pena revisarlo.</p>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
-<section class="mt-5" aria-labelledby="titulo-pasos">
-  <h2 class="titulo-seccion" id="titulo-pasos">Empieza en tres pasos</h2>
-  <p class="subtitulo-seccion mb-4">Con tu tarjeta en mano, estarás monitoreando en pocos minutos.</p>
+<section class="seccion-aire" aria-labelledby="titulo-pasos">
+  <div class="encabezado-seccion">
+    <h2 class="titulo-seccion" id="titulo-pasos">Empieza en tres pasos</h2>
+    <p class="subtitulo-seccion">Con tu tarjeta en mano, estarás monitoreando en pocos minutos.</p>
+  </div>
   <div class="pasos-inicio">
     <div class="paso-numerado"><span class="numero">1</span><div><h3>Prepara tu tarjeta</h3><p>Enciéndela, enlázala con tu vehículo y configura tu red WiFi siguiendo el manual.</p></div></div>
     <div class="paso-numerado"><span class="numero">2</span><div><h3>Crea tu cuenta</h3><p>Usa el serial y el código impresos en la tarjeta: sirven para crear tu cuenta y vincular tu dispositivo.</p></div></div>
-    <div class="paso-numerado"><span class="numero">3</span><div><h3>Revisa tu panel</h3><p>Cuando la tarjeta se sincroniza, ves tus alertas, tu historial y el control de tu vehículo.</p></div></div>
+    <div class="paso-numerado"><span class="numero">3</span><div><h3>Revisa tu panel</h3><p>Cuando la tarjeta se sincroniza, ves cómo está tu vehículo, tus alertas explicadas y el control de tu mantenimiento.</p></div></div>
   </div>
 </section>
 
-<section class="mt-5">
+<section class="seccion-aire" aria-labelledby="titulo-beneficios">
+  <div class="encabezado-seccion">
+    <h2 class="titulo-seccion" id="titulo-beneficios">Lo que obtienes con {{ nombre_plataforma }}</h2>
+    <p class="subtitulo-seccion">Información clara de tu vehículo, sin necesidad de ser mecánico.</p>
+  </div>
+  <div class="lista-beneficios rejilla-animada">
+    <article class="beneficio-fila">
+      <span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">notifications_active</span></span>
+      <div><h3>Alertas claras</h3><p>Temperatura del motor, batería, combustible bajo y códigos de falla, explicados en palabras sencillas y con su nivel de gravedad.</p></div>
+    </article>
+    <article class="beneficio-fila">
+      <span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">history</span></span>
+      <div><h3>Historial de eventos</h3><p>Cada alerta queda guardada con su fecha para que puedas filtrar por tipo y gravedad y ver cómo evoluciona tu vehículo.</p></div>
+    </article>
+    <article class="beneficio-fila">
+      <span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">build</span></span>
+      <div><h3>Mantenimiento al día</h3><p>Registra tus servicios y programa recordatorios por fecha o por kilometraje para no olvidar el próximo cambio.</p></div>
+    </article>
+    <article class="beneficio-fila">
+      <span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">local_gas_station</span></span>
+      <div><h3>Combustible bajo control</h3><p>Anota tus recargas y consulta el rendimiento por tramo para saber cuánto te rinde cada tanque.</p></div>
+    </article>
+    <article class="beneficio-fila">
+      <span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">speed</span></span>
+      <div><h3>Kilometraje al día</h3><p>Si tu vehículo informa el odómetro, {{ nombre_plataforma }} lo toma solo; si no, lo registras tú en un momento.</p></div>
+    </article>
+    <article class="beneficio-fila">
+      <span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">directions_car</span></span>
+      <div><h3>Hasta {{ plataforma.max_vehiculos_por_cliente|default:3 }} vehículos</h3><p>Administra varios vehículos desde una sola cuenta, cada uno con su propia tarjeta y su propio historial.</p></div>
+    </article>
+  </div>
+  <p class="nota-lectura"><span class="material-symbols-rounded" aria-hidden="true">text_increase</span>¿Las letras te quedan pequeñas? Usa el botón <strong>Texto grande</strong> de la barra superior: agranda todo el sitio.</p>
+</section>
+
+<section class="seccion-aire">
   <div class="banda-cta">
     <div>
       <h2>{% if user.is_authenticated %}Tu panel te está esperando{% else %}¿Listo para empezar?{% endif %}</h2>

@@ -10,6 +10,7 @@ from apps.dispositivos.models import Dispositivo
 from apps.dispositivos.services.dispositivos import ErrorDispositivos, vincular_dispositivo
 from apps.notificaciones.services import avisos
 from apps.notificaciones.services.recordatorios import revisar_si_toca
+from apps.portal.customer import resumen
 from apps.portal.customer.forms import AjustesForm, TarjetaForm, VehiculoForm
 from apps.portal.filtros import FiltroAlertasForm
 from apps.portal.mixins import ClienteRequeridoMixin
@@ -118,6 +119,7 @@ class VehiculoDetalleView(_VehiculoView):
                 "conteo": selector_alertas.conteo_de_vehiculo(vehiculo, dias=30),
                 "alertas": recientes,
                 "monitores": monitores_legibles(vehiculo.monitores),
+                **resumen.construir(cliente, vehiculo),
             },
         )
 

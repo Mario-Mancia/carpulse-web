@@ -1,0 +1,89 @@
+TASKLIST_FASE9_5.txt — CarPulse · Fase 9.5 (rediseño de la experiencia: cliente, invitado y gestión)
+=========================================================================================
+El script solo creó y editó archivos (no ejecutó Python ni Django).
+Esta fase NO agrega modelos: no hay migraciones nuevas.
+
+Qué trae esta fase
+------------------
+  1. CLIENTE · "Mis vehículos" más amplio y claro: cada vehículo dice en una frase cómo está
+     ("Todo en orden.", "Necesita atención.", "Esperando los primeros datos") y tiene un botón grande "Ver mi vehículo".
+     Un cliente nuevo ve cómo empezar en tres pasos.
+  2. CLIENTE · Al abrir un vehículo hay una barra con todas las áreas a un clic:
+     Resumen, Métricas, Alertas, Control, Servicios, Combustible, Recordatorios y Datos
+     (con selector para cambiar de vehículo si tienes varios, conservando la sección).
+  3. CLIENTE · Resumen del vehículo (la pantalla al abrirlo):
+       - estado general con colores, ícono y una frase;
+       - "Lo que necesita tu atención": alertas importantes de los últimos 7 días, cada una con
+         "Qué significa" y "Qué puedes hacer" (una alerta repetida sale una vez con "Se repitió N veces");
+       - "Lecturas": lo ÚLTIMO que informó tu tarjeta (voltaje, temperatura, kilometraje...);
+       - "Estimaciones": ritmo de uso, próximo mantenimiento, tendencia de alertas y gasto de combustible;
+       - donut con las alertas más frecuentes y columnas con las alertas de los últimos 30 días.
+  4. CLIENTE · Métricas: titular con el resumen del periodo y 5 gráficas; cada una explica
+     "Qué estás viendo", "Cómo leerlo" y "Qué significa para ti". Hay una tabla alterna para cada gráfica.
+  5. CLIENTE · "Soporte" pasó al menú de tu cuenta (arriba a la derecha).
+  6. TEXTO GRANDE: botón "Aa" en la barra (clientes e invitados) y un interruptor en Ajustes.
+     Se recuerda en el navegador y las gráficas se redibujan solas.
+  7. INVITADO · La página de inicio muestra un panel de ejemplo ("Ejemplo ilustrativo · datos inventados"),
+     tres pasos para empezar y los beneficios con más aire. El manual y el contacto no cambiaron.
+  8. GESTIÓN · Métricas para decidir mejor: cada cifra se compara con el periodo anterior (sube/baja y si es
+     bueno o malo), "Lo más importante del periodo" en frases, dona de tipos de alerta, dona de salud de la flota
+     (sincronizados / atrasados / inactivos / nunca), crecimiento y sección de soporte. Todo agregado:
+     el operador sigue sin ver correos ni seriales de clientes.
+  9. GESTIÓN · Botón "Exportar PDF": abre el diálogo de impresión con una hoja limpia (sin menús, colores claros).
+     En el diálogo elige "Guardar como PDF".
+ 10. Se corrigieron 2 pruebas de las Fases 8 y 9 que esperaban "/accounts/login/" y ahora usan la ruta real del login
+     (/cuenta/login/). El script lo hace con sed (con respaldo) solo si todavía tienen el texto antiguo.
+
+Límites honestos (también se lo decimos al cliente en pantalla)
+---------------------------------------------------------------
+  - La tarjeta no transmite en vivo: solo envía alertas, el kilometraje y los datos del vehículo.
+    Por eso "Lecturas" muestra el ÚLTIMO valor informado y dice cuándo fue.
+  - "Estimaciones" son cálculos sencillos y explicables con los datos que el cliente ya registró;
+    no sustituyen una revisión mecánica. Si faltan datos, dice "Aún no se puede estimar" y qué falta.
+
+[ ] 1. Activa tu entorno virtual (como siempre).
+
+[ ] 2. Verifica que no haya migraciones pendientes (debe decir "No changes detected")
+        python manage.py makemigrations --check --dry-run
+
+[ ] 3. Pruebas. Como decidiste correr la suite completa al final, por ahora corre solo lo que toca esta fase
+    (son 81 pruebas nuevas; la suite completa suma 796):
+        python manage.py test apps.portal apps.telemetria apps.notificaciones apps.tickets --settings=config.settings.test
+    Si alguna falla, pégame la salida completa.
+
+[ ] 4. Levanta el servidor
+        python manage.py runserver
+
+[ ] 5. Entra como CLIENTE (idealmente con un vehículo ya vinculado; el simulador de la app sirve para generar alertas)
+    a) "Mis vehículos": tarjetas amplias con su frase de estado y el botón "Ver mi vehículo".
+    b) Dentro del vehículo: la barra de áreas (Resumen, Métricas, Alertas, Control, Servicios, Combustible,
+       Recordatorios, Datos). Recorre cada una: la actual se marca. Con 2 vehículos aparece "Cambiar de vehículo".
+    c) Resumen: estado, "Lo que necesita tu atención" (con Qué significa / Qué puedes hacer), Lecturas, Estimaciones,
+       la dona y las columnas. Sin datos debe decir "Esperando los primeros datos" y "Primeros pasos".
+    d) Métricas: titular, KPIs y gráficas con sus tres explicaciones; prueba "Ver los datos en una tabla".
+    e) Menú de tu cuenta (arriba a la derecha): ahí está "Soporte"; ya no aparece en la barra principal.
+    f) Pulsa "Aa" (texto grande): todo crece y las gráficas se redibujan. Recarga la página: se mantiene.
+       En Ajustes está el mismo interruptor.
+    g) Prueba el modo oscuro: la dona y las gráficas se leen bien.
+    h) Pantalla angosta (celular o ventana estrecha): nada se corta y la barra de áreas se desplaza de lado.
+
+[ ] 6. Sal de la sesión y mira el INICIO como invitado
+    a) Aparece "Así se ve tu panel" con la etiqueta "Ejemplo ilustrativo · datos inventados".
+    b) "Empieza en tres pasos" y la nota de "Texto grande". No aparece "Ir a mi panel".
+    c) El botón "Aa" también está en la barra.
+
+[ ] 7. Entra como OPERADOR o ADMINISTRADOR -> Métricas
+    a) Cuatro tarjetas con su comparación contra el periodo anterior y "Lo más importante del periodo".
+    b) Donas de tipos de alerta y de salud de dispositivos; crecimiento y soporte.
+    c) "Exportar PDF": se abre la impresión; en la vista previa no hay menús y los colores son claros.
+       Elige "Guardar como PDF" y revisa que no se corten las gráficas.
+    d) Confirma que no aparece ningún correo ni serial de clientes.
+    e) En gestión no hay botón de texto grande (adrede: es para clientes e invitados).
+
+[ ] 8. Para volver a generar esta fase: ./generar-fase9-5.sh -f
+
+Notas
+-----
+- Los respaldos de lo que el script reemplazó están en .respaldo/AAAAMMDD-HHMMSS/.
+- No cambiaron: manual, contacto, términos, tickets, notificaciones ni la API del dispositivo.
+- Siguiente: Fase 10 (API móvil + inicio de sesión con Google) y después la Fase 11 (cierre y producción).

@@ -2,6 +2,9 @@
 :root {
     --g-s1: #257de0;
     --g-s2: #f47230;
+    --g-s3: #1b9e8f;
+    --g-s4: #8a63d2;
+    --g-s5: #c9a21a;
     --g-critica: #dc3c3d;
     --g-advertencia: #fbb315;
     --g-info: #6aabf1;
@@ -11,6 +14,9 @@
 [data-bs-theme="dark"] {
     --g-s1: #338ced;
     --g-s2: #e76624;
+    --g-s3: #2fb5a4;
+    --g-s4: #9b7be0;
+    --g-s5: #b8902a;
     --g-critica: #dc3c3d;
     --g-advertencia: #fbb315;
     --g-info: #338ced;
@@ -19,6 +25,9 @@
 }
 .tono-s1 { --tono: var(--g-s1); }
 .tono-s2 { --tono: var(--g-s2); }
+.tono-s3 { --tono: var(--g-s3); }
+.tono-s4 { --tono: var(--g-s4); }
+.tono-s5 { --tono: var(--g-s5); }
 .tono-critica { --tono: var(--g-critica); }
 .tono-advertencia { --tono: var(--g-advertencia); }
 .tono-info { --tono: var(--g-info); }

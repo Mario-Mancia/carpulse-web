@@ -1,10 +1,11 @@
 {% extends "layouts/base.html" %}
-{% load static %}
+{% load static ui %}
 
 {% block estilos %}<link href="{% static 'css/panel.css' %}" rel="stylesheet">{% block estilos_panel %}{% endblock estilos_panel %}{% endblock %}
 
 {% block cuerpo %}
 {% include "components/barra.html" %}
+{% subnav_vehiculo %}
 <main id="contenido-principal" tabindex="-1" class="container-xxl py-4 contenido-animado">
   {% block contenido %}{% endblock %}
 </main>

@@ -1,0 +1,22 @@
+{% if mostrar %}
+<div class="subnav-vehiculo no-imprimir">
+  <div class="container-xxl subnav-vehiculo-interior">
+    {% if otros %}
+    <div class="dropdown subnav-vehiculo-selector">
+      <button class="btn btn-tonal btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Cambiar de vehículo. Ahora: {{ vehiculo.alias }}">
+        <span class="material-symbols-rounded" aria-hidden="true">directions_car</span><span class="text-truncate">{{ vehiculo.alias }}</span>
+      </button>
+      <ul class="dropdown-menu">
+        <li><span class="dropdown-item-text small text-body-secondary">Cambiar de vehículo</span></li>
+        {% for v in otros %}<li><a class="dropdown-item" href="{{ v.url }}"><span class="material-symbols-rounded" aria-hidden="true">directions_car</span>{{ v.alias }}</a></li>{% endfor %}
+      </ul>
+    </div>
+    {% else %}
+    <span class="subnav-vehiculo-nombre"><span class="material-symbols-rounded" aria-hidden="true">directions_car</span><span class="text-truncate">{{ vehiculo.alias }}</span></span>
+    {% endif %}
+    <nav class="subnav-enlaces" aria-label="Secciones de {{ vehiculo.alias }}">
+      {% for s in secciones %}<a class="subnav-enlace{% if s.activa %} activo{% endif %}" href="{{ s.url }}"{% if s.activa %} aria-current="page"{% endif %}><span class="material-symbols-rounded" aria-hidden="true">{{ s.icono }}</span>{{ s.texto }}</a>{% endfor %}
+    </nav>
+  </div>
+</div>
+{% endif %}
