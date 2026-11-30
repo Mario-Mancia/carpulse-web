@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "apps.clientes",
     "apps.portal",
     # >>> apps-carpulse
+    "apps.movil",
     "apps.tickets",
     "apps.notificaciones",
     "apps.control",
@@ -225,6 +226,10 @@ LOGGING = {
 }
 
 # >>> ajustes-carpulse
+# API móvil (Fase 10)
+API_MOVIL_DIAS_TOKEN = int(os.getenv("API_MOVIL_DIAS_TOKEN", "30"))  # duración de la sesión de la app (días)
+# ID de cliente de Google que acepta la app móvil (separados por coma). Si queda vacío se usa GOOGLE_CLIENT_ID.
+API_MOVIL_GOOGLE_CLIENT_IDS = [i.strip() for i in os.getenv("API_MOVIL_GOOGLE_CLIENT_IDS", "").split(",") if i.strip()]
 # API de sincronización de dispositivos (Fase 3)
 API_SYNC_MAX_BYTES = 65536        # tamaño máximo del cuerpo de un envío
 API_SYNC_MAX_EVENTOS = 50         # eventos máximos por envío (el firmware manda 20)
