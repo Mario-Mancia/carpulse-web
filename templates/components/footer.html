@@ -1,0 +1,14 @@
+<footer class="pie-pagina">
+  <div class="container-xxl py-4 d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+    <div class="d-flex align-items-center gap-2">
+      {% include "components/logo.html" %}
+      <span>&copy; {% now "Y" %} {{ nombre_plataforma }}{% if plataforma.correo_contacto %} · <a href="mailto:{{ plataforma.correo_contacto }}">{{ plataforma.correo_contacto }}</a>{% endif %}</span>
+    </div>
+    <nav class="d-flex flex-wrap justify-content-center gap-3 small" aria-label="Enlaces del pie de página">
+      <a href="{% url 'guest:inicio' %}">Inicio</a>
+      <a href="{% url 'guest:manual' %}">Manual de uso</a>
+      <a href="{% url 'guest:contacto' %}">Contacto y nosotros</a>
+      <a href="{% url 'guest:terminos' %}">Términos y condiciones</a>
+    </nav>
+  </div>
+</footer>

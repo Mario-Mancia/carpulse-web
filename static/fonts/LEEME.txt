@@ -1,0 +1,19 @@
+Fuentes locales de CarPulse (opcional)
+======================================
+
+Por defecto la plataforma carga Exo 2 y Material Symbols Rounded desde Google Fonts.
+Si quieres servirlas desde tu propio servidor (sin depender de Internet):
+
+1. Copia en esta carpeta estos archivos:
+     exo2-variable.woff2                 Exo 2, variable, estilo normal
+     exo2-variable-italic.woff2          Exo 2, variable, cursiva
+     material-symbols-rounded.woff2      Material Symbols Rounded, variable
+   Los puedes obtener, por ejemplo, de los paquetes de npm "@fontsource-variable/exo-2"
+   y "material-symbols", o descargándolas desde Google Fonts. Renómbralos como arriba.
+
+2. En config/settings/base.py añade (dentro del bloque de ajustes de CarPulse o al final):
+     FUENTES_LOCALES = True
+
+3. Reinicia el servidor. En producción ejecuta collectstatic.
+
+Si el ajuste no existe o vale False, se usa Google Fonts.

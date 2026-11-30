@@ -3,9 +3,10 @@
 {% block titulo %}Acceso bloqueado · {{ nombre_plataforma }}{% endblock %}
 
 {% block contenido %}
-<div class="mx-auto cp-auth text-center">
-  <h1 class="h3">Acceso bloqueado temporalmente</h1>
-  <p class="text-body-secondary">Se superó el número de intentos permitidos. Intente nuevamente más tarde.</p>
-  <a class="btn btn-primary" href="/">Volver al inicio</a>
-</div>
+<div class="pagina-error"><div>
+  <span class="material-symbols-rounded icono-error" aria-hidden="true">lock_clock</span>
+  <h1 class="h3 mt-2">Acceso bloqueado temporalmente</h1>
+  <p>Se superó el número de intentos permitidos. Intente nuevamente más tarde.</p>
+  <a class="btn btn-primary" href="/"><span class="material-symbols-rounded" aria-hidden="true">home</span>Volver al inicio</a>
+</div></div>
 {% endblock %}

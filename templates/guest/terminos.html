@@ -3,6 +3,14 @@
 {% block titulo %}Términos y condiciones · {{ nombre_plataforma }}{% endblock %}
 
 {% block contenido %}
-<h1 class="h3">Términos y condiciones</h1>
-<p class="text-body-secondary">El texto definitivo se publicará en una fase posterior.</p>
+<div class="documento-legal">
+  <div class="encabezado-pagina">
+    <div class="d-flex align-items-center gap-3">
+      <span class="icono-encabezado"><span class="material-symbols-rounded" aria-hidden="true">gavel</span></span>
+      <h1 class="h3 mb-0">Términos y condiciones</h1>
+    </div>
+  </div>
+  <div class="aviso-provisional mb-4"><span class="material-symbols-rounded" aria-hidden="true">info</span><span>El texto definitivo se publicará en una fase posterior.</span></div>
+  <p class="text-body-secondary">Mientras tanto, si tienes dudas sobre el uso de tu información o de tu tarjeta, puedes <a href="{% url 'guest:contacto' %}">escribirnos</a>.</p>
+</div>
 {% endblock %}

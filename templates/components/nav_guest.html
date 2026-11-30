@@ -1,0 +1,4 @@
+{% load ui %}
+{% activo "guest:inicio" as a %}<li class="nav-item"><a class="nav-link {{ a }}" href="{% url 'guest:inicio' %}"{% if a %} aria-current="page"{% endif %}><span class="material-symbols-rounded" aria-hidden="true">home</span>Inicio</a></li>
+{% activo "guest:manual" as a %}<li class="nav-item"><a class="nav-link {{ a }}" href="{% url 'guest:manual' %}"{% if a %} aria-current="page"{% endif %}><span class="material-symbols-rounded" aria-hidden="true">menu_book</span>Manual de uso</a></li>
+{% activo "guest:contacto" as a %}<li class="nav-item"><a class="nav-link {{ a }}" href="{% url 'guest:contacto' %}"{% if a %} aria-current="page"{% endif %}><span class="material-symbols-rounded" aria-hidden="true">support_agent</span>Contacto y nosotros</a></li>

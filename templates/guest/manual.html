@@ -1,0 +1,141 @@
+{% extends "layouts/guest.html" %}
+
+{% block titulo %}Manual de uso · {{ nombre_plataforma }}{% endblock %}
+
+{% block contenido %}
+<div class="encabezado-pagina">
+  <div class="d-flex align-items-center gap-3">
+    <span class="icono-encabezado"><span class="material-symbols-rounded" aria-hidden="true">menu_book</span></span>
+    <div>
+      <h1 class="h3 mb-0">Manual de uso</h1>
+      <p class="text-body-secondary mb-0">Todo lo que necesitas para sacarle provecho a {{ nombre_plataforma }}.</p>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <aside class="col-lg-3 d-none d-lg-block">
+    <nav class="indice-manual" data-indice aria-label="Índice del manual">
+      <div class="etiqueta-seccion">En este manual</div>
+      <a href="#primeros-pasos" class="activo"><span class="material-symbols-rounded" aria-hidden="true">flag</span>Antes de empezar</a>
+      <a href="#cuenta"><span class="material-symbols-rounded" aria-hidden="true">person_add</span>Crear tu cuenta</a>
+      <a href="#vehiculos"><span class="material-symbols-rounded" aria-hidden="true">directions_car</span>Tus vehículos</a>
+      <a href="#alertas"><span class="material-symbols-rounded" aria-hidden="true">notifications_active</span>Entender las alertas</a>
+      <a href="#control"><span class="material-symbols-rounded" aria-hidden="true">build</span>Control del vehículo</a>
+      <a href="#ajustes"><span class="material-symbols-rounded" aria-hidden="true">settings</span>Ajustes de tu cuenta</a>
+      <a href="#preguntas"><span class="material-symbols-rounded" aria-hidden="true">help</span>Preguntas frecuentes</a>
+    </nav>
+  </aside>
+
+  <div class="col-lg-9">
+    <section class="card seccion-manual" id="primeros-pasos"><div class="card-body">
+      <h2><span class="material-symbols-rounded" aria-hidden="true">flag</span>Antes de empezar</h2>
+      <p>Para usar {{ nombre_plataforma }} necesitas:</p>
+      <ul>
+        <li><strong>La tarjeta {{ nombre_plataforma }}</strong> que viene con tu dispositivo. Tiene impresos un <em>serial</em> y un <em>código</em>.</li>
+        <li><strong>Un vehículo con OBD2</strong> y el adaptador con el que se enlaza tu tarjeta.</li>
+        <li><strong>Una red WiFi</strong>. La tarjeta guarda los eventos importantes y los envía a la plataforma cuando encuentra la red configurada.</li>
+      </ul>
+      <div class="aviso-manual"><span class="material-symbols-rounded" aria-hidden="true">info</span><p>La tarjeta no envía lecturas continuas: guarda <strong>alertas</strong> y las sincroniza cuando tiene conexión. Por eso tu panel puede tardar unos minutos en reflejar lo último que ocurrió.</p></div>
+    </div></section>
+
+    <section class="card seccion-manual" id="cuenta"><div class="card-body">
+      <h2><span class="material-symbols-rounded" aria-hidden="true">person_add</span>Crear tu cuenta</h2>
+      <ol>
+        <li>Pulsa <a href="{% url 'account_signup' %}">Crear cuenta</a>.</li>
+        <li>Completa tus nombres, apellidos, correo y una contraseña. El teléfono es opcional.</li>
+        <li>Escribe el <strong>serial</strong> y el <strong>código</strong> de tu tarjeta.</li>
+        <li>Confirma tu correo con el enlace que te enviamos y luego <a href="{% url 'account_login' %}">ingresa</a>.</li>
+      </ol>
+      <p>El código es de <strong>un solo uso</strong>: crea tu cuenta y deja tu tarjeta vinculada a ella. Si la plataforma tiene habilitado el acceso con Google, también puedes continuar con tu cuenta de Google; la tarjeta se pide igual.</p>
+      <div class="aviso-manual"><span class="material-symbols-rounded" aria-hidden="true">lock</span><p>Guarda tu tarjeta en un lugar seguro. Quien tenga el serial y el código de una tarjeta sin vincular puede crear una cuenta con ella.</p></div>
+    </div></section>
+
+    <section class="card seccion-manual" id="vehiculos"><div class="card-body">
+      <h2><span class="material-symbols-rounded" aria-hidden="true">directions_car</span>Tus vehículos</h2>
+      <p>Al ingresar llegas a <strong>Mis vehículos</strong>. Cada tarjeta vinculada aparece como un vehículo, con su estado y el resumen de alertas de los últimos 7 días.</p>
+      <ul>
+        <li><strong>Agregar otra tarjeta:</strong> usa «Agregar tarjeta». Puedes tener hasta {{ plataforma.max_vehiculos_por_cliente|default:3 }} vehículos en tu cuenta.</li>
+        <li><strong>Editar los datos:</strong> dentro del vehículo puedes ponerle un nombre y completar marca, modelo, año y placa.</li>
+        <li><strong>Datos del vehículo:</strong> si tu vehículo los informa, la tarjeta también envía el año, el protocolo y el estado de los monitores de emisiones.</li>
+      </ul>
+    </div></section>
+
+    <section class="card seccion-manual" id="alertas"><div class="card-body">
+      <h2><span class="material-symbols-rounded" aria-hidden="true">notifications_active</span>Entender las alertas</h2>
+      <p>Cada alerta tiene una gravedad:</p>
+      <ul>
+        <li><span class="badge text-bg-secondary">Informativa</span> te pone al tanto; no requiere acción inmediata.</li>
+        <li><span class="badge text-bg-warning">Advertencia</span> algo se salió de lo normal: conviene revisarlo pronto.</li>
+        <li><span class="badge text-bg-danger">Crítica</span> requiere atención lo antes posible.</li>
+      </ul>
+      <p>Estos son los tipos de alerta que puedes ver. En el historial del vehículo los puedes filtrar por gravedad y por tipo.</p>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead><tr><th>Tipo</th><th>Qué indica</th></tr></thead>
+          <tbody>
+            <tr><td>Temperatura del motor</td><td>El motor está más caliente de lo normal.</td></tr>
+            <tr><td>Voltaje de la batería</td><td>El voltaje del sistema eléctrico está fuera de rango.</td></tr>
+            <tr><td>Nivel de combustible</td><td>Advertencia con el tanque en 15 % o menos; crítica en 7 % o menos.</td></tr>
+            <tr><td>Ajuste de combustible</td><td>La mezcla de aire y combustible está desajustada.</td></tr>
+            <tr><td>Luz MIL</td><td>Se encendió la luz de revisión del motor (check engine).</td></tr>
+            <tr><td>Código de falla</td><td>El vehículo guardó un código de diagnóstico nuevo.</td></tr>
+            <tr><td>Datos congelados</td><td>Instantánea de las condiciones del motor cuando ocurrió una falla.</td></tr>
+            <tr><td>Temperatura de la cabina</td><td>La cabina está demasiado caliente.</td></tr>
+            <tr><td>Gas en la cabina</td><td>El sensor de la tarjeta detectó gas dentro del vehículo.</td></tr>
+            <tr><td>Sensor del dispositivo</td><td>Un sensor de la tarjeta dejó de dar lectura (o volvió a funcionar).</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="aviso-manual"><span class="material-symbols-rounded" aria-hidden="true">info</span><p>Las alertas orientan, pero no reemplazan el diagnóstico de un mecánico. Ante una alerta crítica, detén el vehículo en un lugar seguro y consulta a un profesional.</p></div>
+    </div></section>
+
+    <section class="card seccion-manual" id="control"><div class="card-body">
+      <h2><span class="material-symbols-rounded" aria-hidden="true">build</span>Control del vehículo</h2>
+      <p>En «Control y mantenimiento» de cada vehículo llevas el cuidado de tu auto:</p>
+      <ul>
+        <li><strong>Servicios:</strong> registra cambios de aceite, filtros, frenos, llantas y más, con fecha, kilometraje y costo.</li>
+        <li><strong>Recargas de combustible:</strong> anota cada recarga y consulta el rendimiento por tramo. El repostaje se registra a mano; la tarjeta solo avisa cuando el nivel está bajo.</li>
+        <li><strong>Recordatorios:</strong> programa el próximo servicio por fecha, por kilometraje o por ambos. Puedes partir de los recordatorios sugeridos.</li>
+        <li><strong>Kilometraje:</strong> si tu vehículo informa el odómetro y la tarjeta lo envió en los últimos 7 días, se usa ese valor; si no, se toma el mayor kilometraje que hayas registrado.</li>
+      </ul>
+    </div></section>
+
+    <section class="card seccion-manual" id="ajustes"><div class="card-body">
+      <h2><span class="material-symbols-rounded" aria-hidden="true">settings</span>Ajustes de tu cuenta</h2>
+      <ul>
+        <li><strong>Tus datos:</strong> nombres, apellidos y teléfono.</li>
+        <li><strong>Unidades:</strong> elige kilómetros o millas, y litros o galones. Toda la plataforma las usa.</li>
+        <li><strong>Avisos por correo:</strong> activa o desactiva los correos de la plataforma.</li>
+        <li><strong>Contraseña:</strong> cámbiala desde el menú de tu cuenta, arriba a la derecha.</li>
+      </ul>
+    </div></section>
+
+    <section class="seccion-manual" id="preguntas">
+      <h2 class="titulo-seccion d-flex align-items-center gap-2"><span class="material-symbols-rounded text-primary" aria-hidden="true">help</span>Preguntas frecuentes</h2>
+      <div class="accordion" id="acordeon-faq">
+        <div class="accordion-item">
+          <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq-1" aria-expanded="false" aria-controls="faq-1">Mi vehículo no muestra datos</button></h3>
+          <div id="faq-1" class="accordion-collapse collapse" data-bs-parent="#acordeon-faq"><div class="accordion-body">La tarjeta envía sus datos cuando encuentra la red WiFi que configuraste. Comprueba que esté encendida, enlazada con el vehículo y dentro del alcance de esa red. Cuando se sincronice, verás la fecha de la última sincronización en el detalle del vehículo.</div></div>
+        </div>
+        <div class="accordion-item">
+          <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq-2" aria-expanded="false" aria-controls="faq-2">No aparece el kilometraje del dispositivo</button></h3>
+          <div id="faq-2" class="accordion-collapse collapse" data-bs-parent="#acordeon-faq"><div class="accordion-body">No todos los vehículos informan el odómetro por OBD2. Si el tuyo no lo hace, la plataforma usa el mayor kilometraje que hayas registrado en tus servicios y recargas. Si el dispositivo dejó de reportarlo hace más de 7 días, ocurre lo mismo.</div></div>
+        </div>
+        <div class="accordion-item">
+          <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq-3" aria-expanded="false" aria-controls="faq-3">El código de mi tarjeta no funciona</button></h3>
+          <div id="faq-3" class="accordion-collapse collapse" data-bs-parent="#acordeon-faq"><div class="accordion-body">Revisa que el serial y el código estén bien escritos. El código es de un solo uso: si la tarjeta ya se vinculó a una cuenta, o está bloqueada, no se puede usar de nuevo. <a href="{% url 'guest:contacto' %}">Escríbenos</a> indicando el serial de tu tarjeta.</div></div>
+        </div>
+        <div class="accordion-item">
+          <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq-4" aria-expanded="false" aria-controls="faq-4">Quiero pasar la tarjeta a otro vehículo o a otra persona</button></h3>
+          <div id="faq-4" class="accordion-collapse collapse" data-bs-parent="#acordeon-faq"><div class="accordion-body">La desvinculación la realiza el equipo de la plataforma. <a href="{% url 'guest:contacto' %}">Contáctanos</a> y te ayudamos.</div></div>
+        </div>
+        <div class="accordion-item">
+          <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq-5" aria-expanded="false" aria-controls="faq-5">¿Quién puede ver la información de mi vehículo?</button></h3>
+          <div id="faq-5" class="accordion-collapse collapse" data-bs-parent="#acordeon-faq"><div class="accordion-body">Tu información está asociada a tu cuenta y solo tú inicias sesión en ella. El equipo de la plataforma accede únicamente a lo necesario para gestionar cuentas y dar soporte. Consulta los <a href="{% url 'guest:terminos' %}">términos y condiciones</a>.</div></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

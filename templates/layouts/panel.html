@@ -1,1 +1,9 @@
 {% extends "layouts/base.html" %}
+
+{% block cuerpo %}
+{% include "components/barra.html" %}
+<main id="contenido-principal" tabindex="-1" class="container-xxl py-4 contenido-animado">
+  {% block contenido %}{% endblock %}
+</main>
+{% include "components/footer.html" %}
+{% endblock %}

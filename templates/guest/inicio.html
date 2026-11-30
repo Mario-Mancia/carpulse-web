@@ -1,15 +1,113 @@
 {% extends "layouts/guest.html" %}
 
+{% block titulo %}{{ nombre_plataforma }} · Monitoreo OBD2 de tu vehículo{% endblock %}
+
 {% block contenido %}
-<section class="cp-hero p-4 p-md-5 rounded-4"{% if recursos.hero_inicio %} style="background-image: linear-gradient(rgba(10,37,64,.72), rgba(10,37,64,.72)), url('{{ recursos.hero_inicio.url }}');"{% endif %}>
-  <h1 class="display-5 fw-bold">{{ nombre_plataforma }}</h1>
-  <p class="lead mb-4">Monitoreo OBD2 de tu vehículo: alertas, historial y mantenimiento en un solo lugar.</p>
-  {% if not user.is_authenticated %}
-    <a class="btn btn-light btn-lg me-2" href="{% url 'account_signup' %}">Crear cuenta</a>
-    <a class="btn btn-outline-light btn-lg" href="{% url 'account_login' %}">Ingresar</a>
-    <p class="small mt-3 mb-0 opacity-75">Para crear tu cuenta necesitas la tarjeta que viene con tu dispositivo.</p>
-  {% else %}
-    <a class="btn btn-light btn-lg" href="{% url 'redirigir' %}">Ir a mi panel</a>
-  {% endif %}
+<section class="heroe-cp{% if recursos.hero_inicio %} con-imagen{% endif %}"{% if recursos.hero_inicio %} style="--hero-imagen: url('{{ recursos.hero_inicio.url }}');"{% endif %}>
+  <div class="row align-items-center g-4">
+    <div class="col-lg-7">
+      <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">monitor_heart</span>Monitoreo vehicular OBD2</span>
+      <h1>{{ nombre_plataforma }}</h1>
+      <p class="lead mb-4">Monitoreo OBD2 de tu vehículo: alertas, historial y mantenimiento en un solo lugar.</p>
+      <div class="d-flex flex-wrap gap-2">
+        {% if not user.is_authenticated %}
+          <a class="btn btn-primary btn-lg" href="{% url 'account_signup' %}"><span class="material-symbols-rounded" aria-hidden="true">person_add</span>Crear cuenta</a>
+          <a class="btn btn-tonal btn-lg" href="{% url 'account_login' %}"><span class="material-symbols-rounded" aria-hidden="true">login</span>Ingresar</a>
+        {% else %}
+          <a class="btn btn-primary btn-lg" href="{% url 'redirigir' %}"><span class="material-symbols-rounded" aria-hidden="true">space_dashboard</span>Ir a mi panel</a>
+        {% endif %}
+        <a class="btn btn-link btn-lg" href="{% url 'guest:manual' %}">Cómo se usa<span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
+      </div>
+      {% if not user.is_authenticated %}<p class="nota-hero">Para crear tu cuenta necesitas la tarjeta que viene con tu dispositivo.</p>{% endif %}
+    </div>
+    <div class="col-lg-5">
+      <div class="tablero-demo" role="img" aria-label="Ejemplo ilustrativo de cómo se ve un vehículo en el panel: temperatura del motor, batería y una alerta de combustible bajo">
+        <div class="cabecera">
+          <span class="vehiculo"><span class="material-symbols-rounded" aria-hidden="true">directions_car</span>Mi vehículo</span>
+          <span class="etiqueta-ejemplo">Ejemplo</span>
+        </div>
+        <div class="medidor">
+          <span class="material-symbols-rounded" aria-hidden="true">thermostat</span>
+          <div><div class="nombre">Temperatura del motor</div><div class="progress"><div class="progress-bar" style="width: 62%"></div></div></div>
+          <span class="valor">92 °C</span>
+        </div>
+        <div class="medidor">
+          <span class="material-symbols-rounded" aria-hidden="true">battery_charging_full</span>
+          <div><div class="nombre">Batería</div><div class="progress"><div class="progress-bar" style="width: 80%"></div></div></div>
+          <span class="valor">12,6 V</span>
+        </div>
+        <div class="medidor">
+          <span class="material-symbols-rounded" aria-hidden="true">local_gas_station</span>
+          <div><div class="nombre">Combustible</div><div class="progress"><div class="progress-bar bg-warning" style="width: 14%"></div></div></div>
+          <span class="valor">14 %</span>
+        </div>
+        <div class="alerta-demo"><span class="material-symbols-rounded" aria-hidden="true">warning</span><span><strong>Nivel de combustible bajo</strong> · 14 % del tanque</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mt-5" aria-labelledby="titulo-beneficios">
+  <h2 class="titulo-seccion" id="titulo-beneficios">Lo que obtienes con {{ nombre_plataforma }}</h2>
+  <p class="subtitulo-seccion mb-4">Información clara de tu vehículo, sin necesidad de ser mecánico.</p>
+  <div class="rejilla-beneficios rejilla-animada">
+    <article class="beneficio-tarjeta">
+      <span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">notifications_active</span></span>
+      <h3>Alertas claras</h3>
+      <p>Temperatura del motor, batería, combustible bajo y códigos de falla, explicados en palabras sencillas y con su nivel de gravedad.</p>
+    </article>
+    <article class="beneficio-tarjeta">
+      <span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">history</span></span>
+      <h3>Historial de eventos</h3>
+      <p>Cada alerta queda guardada con su fecha para que puedas filtrar por tipo y gravedad y ver cómo evoluciona tu vehículo.</p>
+    </article>
+    <article class="beneficio-tarjeta">
+      <span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">build</span></span>
+      <h3>Mantenimiento al día</h3>
+      <p>Registra tus servicios y programa recordatorios por fecha o por kilometraje para no olvidar el próximo cambio.</p>
+    </article>
+    <article class="beneficio-tarjeta">
+      <span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">local_gas_station</span></span>
+      <h3>Combustible bajo control</h3>
+      <p>Anota tus recargas y consulta el rendimiento por tramo para saber cuánto te rinde cada tanque.</p>
+    </article>
+    <article class="beneficio-tarjeta">
+      <span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">speed</span></span>
+      <h3>Kilometraje al día</h3>
+      <p>Si tu vehículo informa el odómetro, {{ nombre_plataforma }} lo toma solo; si no, lo registras tú en un momento.</p>
+    </article>
+    <article class="beneficio-tarjeta">
+      <span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">directions_car</span></span>
+      <h3>Hasta {{ plataforma.max_vehiculos_por_cliente|default:3 }} vehículos</h3>
+      <p>Administra varios vehículos desde una sola cuenta, cada uno con su propia tarjeta y su propio historial.</p>
+    </article>
+  </div>
+</section>
+
+<section class="mt-5" aria-labelledby="titulo-pasos">
+  <h2 class="titulo-seccion" id="titulo-pasos">Empieza en tres pasos</h2>
+  <p class="subtitulo-seccion mb-4">Con tu tarjeta en mano, estarás monitoreando en pocos minutos.</p>
+  <div class="pasos-inicio">
+    <div class="paso-numerado"><span class="numero">1</span><div><h3>Prepara tu tarjeta</h3><p>Enciéndela, enlázala con tu vehículo y configura tu red WiFi siguiendo el manual.</p></div></div>
+    <div class="paso-numerado"><span class="numero">2</span><div><h3>Crea tu cuenta</h3><p>Usa el serial y el código impresos en la tarjeta: sirven para crear tu cuenta y vincular tu dispositivo.</p></div></div>
+    <div class="paso-numerado"><span class="numero">3</span><div><h3>Revisa tu panel</h3><p>Cuando la tarjeta se sincroniza, ves tus alertas, tu historial y el control de tu vehículo.</p></div></div>
+  </div>
+</section>
+
+<section class="mt-5">
+  <div class="banda-cta">
+    <div>
+      <h2>{% if user.is_authenticated %}Tu panel te está esperando{% else %}¿Listo para empezar?{% endif %}</h2>
+      <p>{% if user.is_authenticated %}Revisa el estado de tus vehículos.{% else %}Crea tu cuenta con la tarjeta de tu dispositivo.{% endif %}</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      {% if user.is_authenticated %}
+        <a class="btn btn-light btn-lg" href="{% url 'redirigir' %}">Ir a mi panel</a>
+      {% else %}
+        <a class="btn btn-light btn-lg" href="{% url 'account_signup' %}">Crear cuenta</a>
+      {% endif %}
+      <a class="btn btn-outline-light btn-lg" href="{% url 'guest:contacto' %}">Hablar con nosotros</a>
+    </div>
+  </div>
 </section>
 {% endblock %}

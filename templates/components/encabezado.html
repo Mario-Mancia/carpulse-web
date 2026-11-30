@@ -1,0 +1,10 @@
+<div class="encabezado-pagina">
+  <div class="d-flex align-items-center gap-3 min-w-0">
+    {% if icono %}<span class="icono-encabezado"><span class="material-symbols-rounded" aria-hidden="true">{{ icono }}</span></span>{% endif %}
+    <div class="min-w-0">
+      <h1 class="h3 mb-0">{{ titulo }}</h1>
+      {% if subtitulo %}<p class="text-body-secondary mb-0">{{ subtitulo }}</p>{% endif %}
+    </div>
+  </div>
+  {% if acciones %}<div class="d-flex flex-wrap gap-2">{{ acciones }}</div>{% endif %}
+</div>

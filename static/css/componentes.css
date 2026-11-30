@@ -1,0 +1,200 @@
+/* ============================================================
+   COMPONENTES DE INTERFAZ - se carga después de app.css
+   ============================================================ */
+
+/* Encabezados de pagina */
+.encabezado-pagina {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+.icono-encabezado {
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--md-radio-l);
+    background: var(--md-primary-container);
+    color: var(--md-on-primary-container);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.icono-encabezado .material-symbols-rounded { font-size: 1.6rem; }
+.volver { display: inline-flex; align-items: center; gap: .25rem; margin-bottom: .75rem; }
+
+.titulo-tarjeta { display: flex; align-items: center; gap: .55rem; font-size: 1rem; font-weight: 500; margin-bottom: 1rem; }
+.titulo-tarjeta .material-symbols-rounded { color: var(--md-primary); }
+
+/* Rejillas animadas */
+.rejilla-animada > * { animation: aparecer .45s var(--md-mov) both; }
+.rejilla-animada > *:nth-child(2) { animation-delay: .05s; }
+.rejilla-animada > *:nth-child(3) { animation-delay: .1s; }
+.rejilla-animada > *:nth-child(4) { animation-delay: .15s; }
+.rejilla-animada > *:nth-child(5) { animation-delay: .2s; }
+.rejilla-animada > *:nth-child(6) { animation-delay: .25s; }
+.rejilla-animada > *:nth-child(n+7) { animation-delay: .3s; }
+
+/* Imagen y ficha de detalle */
+.imagen-detalle { border-radius: var(--md-radio-xl); overflow: hidden; border: 1px solid var(--md-border); box-shadow: var(--md-shadow-2); background: var(--md-surface); }
+.lista-datos { display: grid; grid-template-columns: auto 1fr; gap: .5rem 1.25rem; margin: 0; }
+.lista-datos dt { color: var(--md-text-secondary); font-weight: 400; }
+.lista-datos dd { margin: 0; font-weight: 500; }
+
+/* Panel de gestion en columna */
+.panel-gestion { display: flex; flex-direction: column; gap: 1rem; }
+@media (min-width: 992px) { .panel-gestion { position: sticky; top: 5.5rem; } }
+.panel-gestion .btn[type="submit"] { width: 100%; }
+
+/* Tablas con acciones */
+.tabla-acciones th:last-child, .tabla-acciones td:last-child { width: 1%; white-space: nowrap; text-align: right; }
+.celda-vacia { padding: 2rem 1rem !important; }
+.estado-vacio p { margin: .5rem 0 0; }
+
+/* Linea de tiempo del historial */
+.linea-tiempo { list-style: none; margin: 0; padding: 0 0 0 1.4rem; border-left: 2px solid var(--md-border); }
+.linea-tiempo li { position: relative; padding: 0 0 1.1rem 1rem; }
+.linea-tiempo li:last-child { padding-bottom: 0; }
+.linea-tiempo li::before { content: ""; position: absolute; left: -1.95rem; top: .35rem; width: .8rem; height: .8rem; border-radius: 50%; background: var(--md-primary); border: 3px solid var(--md-surface); box-shadow: 0 0 0 2px var(--md-primary-container); }
+
+/* Indicadores */
+.kpi-icono { width: 2.6rem; height: 2.6rem; border-radius: var(--md-radio-m); background: var(--md-primary-container); color: var(--md-on-primary-container); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.kpi-valor { font-size: 1.65rem; font-weight: 500; line-height: 1.1; }
+
+/* Zona de archivos */
+.zona-archivos { border: 2px dashed var(--md-border); border-radius: var(--md-radio-l); padding: 1rem; background: var(--md-surface-secondary); transition: border-color .2s var(--md-mov), background-color .2s var(--md-mov); }
+.zona-archivos:hover, .zona-archivos:focus-within { border-color: var(--md-primary); background: var(--md-primary-container); }
+.archivos-elegidos { font-size: .85rem; color: var(--md-text-secondary); margin-top: .5rem; }
+
+/* Pasos y resumen de cuenta */
+.paso-numerado { display: flex; gap: .85rem; align-items: flex-start; margin-bottom: 1rem; }
+.paso-numerado .numero { width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--md-primary); color: var(--md-on-primary); display: inline-flex; align-items: center; justify-content: center; font-weight: 500; flex-shrink: 0; }
+.avatar-grande { width: 4.5rem; height: 4.5rem; border-radius: 50%; background: var(--md-primary); color: var(--md-on-primary); display: inline-flex; align-items: center; justify-content: center; font-size: 1.9rem; font-weight: 500; }
+.seccion-formulario + .seccion-formulario { margin-top: 1rem; }
+.buscador { min-width: 16rem; max-width: 30rem; }
+.min-w-0 { min-width: 0; }
+.etiqueta-seccion { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--md-text-secondary); font-weight: 500; margin-bottom: .75rem; }
+
+/* ============================================================
+   CARPULSE: pieza común (accesibilidad, marca, barra)
+   ============================================================ */
+.saltar-contenido { position: absolute; left: -999px; top: .5rem; z-index: 2000; padding: .5rem 1rem; background: var(--md-surface); color: var(--md-primary); border-radius: var(--md-radio-xl); box-shadow: var(--md-shadow-2); }
+.saltar-contenido:focus { left: .5rem; }
+main:focus { outline: none; }
+.logo-marca { height: 1.75rem; width: auto; max-width: 9rem; object-fit: contain; }
+.logo-oscuro { display: none; }
+[data-bs-theme="dark"] .logo-claro.con-oscuro { display: none; }
+[data-bs-theme="dark"] .logo-oscuro { display: inline-block; }
+.avatar-img { width: 2rem; height: 2rem; border-radius: 50%; object-fit: cover; }
+.barra-superior .nav-link { white-space: nowrap; }
+.barra-superior .dropdown-toggle::after { margin-left: .15rem; }
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .barra-superior .navbar-nav .nav-link { padding-inline: .75rem; }
+    .barra-superior .navbar-nav > .nav-item > .nav-link > .material-symbols-rounded { display: none; }
+}
+.dropdown-item .material-symbols-rounded { color: var(--md-text-secondary); }
+.dropdown-item.active .material-symbols-rounded { color: inherit; }
+.dropdown-item[type="submit"] { width: 100%; background: transparent; border: 0; }
+.eyebrow { display: inline-flex; align-items: center; gap: .4rem; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--md-primary); font-weight: 600; margin-bottom: .75rem; }
+.icono-burbuja { width: 3rem; height: 3rem; border-radius: var(--md-radio-l); background: var(--md-primary-container); color: var(--md-on-primary-container); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.icono-burbuja .material-symbols-rounded { font-size: 1.6rem; }
+.titulo-seccion { font-size: clamp(1.4rem, 2.6vw, 1.9rem); font-weight: 700; margin-bottom: .5rem; }
+.subtitulo-seccion { color: var(--md-text-secondary); max-width: 40rem; }
+
+/* ============================================================
+   CARPULSE: bienvenida
+   ============================================================ */
+.heroe-cp {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--md-radio-xl);
+    border: 1px solid var(--md-border);
+    background:
+        radial-gradient(900px 360px at 95% -10%, color-mix(in srgb, var(--md-accent) 24%, transparent), transparent 65%),
+        linear-gradient(135deg, var(--md-primary-container), var(--md-surface) 78%);
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+    box-shadow: var(--md-shadow-1);
+}
+.heroe-cp.con-imagen::before { content: ""; position: absolute; inset: 0; background-image: var(--hero-imagen); background-size: cover; background-position: center; opacity: .2; }
+.heroe-cp > * { position: relative; }
+.heroe-cp h1 { font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 700; line-height: 1.1; }
+.heroe-cp .lead { color: var(--md-text-secondary); max-width: 34rem; }
+.nota-hero { font-size: .85rem; color: var(--md-text-secondary); margin-top: 1rem; margin-bottom: 0; }
+
+.tablero-demo { background: var(--md-surface); border: 1px solid var(--md-border); border-radius: var(--md-radio-l); box-shadow: var(--md-shadow-3); padding: 1.25rem; }
+.tablero-demo .cabecera { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
+.tablero-demo .vehiculo { display: flex; align-items: center; gap: .6rem; font-weight: 600; }
+.tablero-demo .vehiculo .material-symbols-rounded { color: var(--md-primary); font-size: 1.6rem; }
+.etiqueta-ejemplo { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--md-text-secondary); border: 1px dashed var(--md-border); border-radius: 100px; padding: .15rem .6rem; }
+.medidor { display: grid; grid-template-columns: 2rem 1fr auto; align-items: center; gap: .75rem; margin-bottom: .9rem; }
+.medidor .material-symbols-rounded { color: var(--md-primary); }
+.medidor .nombre { font-size: .85rem; color: var(--md-text-secondary); }
+.medidor .valor { font-weight: 600; font-variant-numeric: tabular-nums; }
+.medidor .progress { --bs-progress-height: .4rem; margin-top: .25rem; }
+.alerta-demo { display: flex; align-items: center; gap: .65rem; padding: .7rem .85rem; border-radius: var(--md-radio-m); background: var(--md-warning-container); color: var(--md-text); font-size: .88rem; }
+.alerta-demo .material-symbols-rounded { color: #7A5B00; }
+[data-bs-theme="dark"] .alerta-demo .material-symbols-rounded { color: var(--md-warning); }
+.pulso { width: .6rem; height: .6rem; border-radius: 50%; background: var(--md-success); box-shadow: 0 0 0 0 color-mix(in srgb, var(--md-success) 55%, transparent); animation: pulso 2s infinite; }
+@keyframes pulso { 70% { box-shadow: 0 0 0 .55rem transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+.rejilla-beneficios { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.beneficio-tarjeta { background: var(--md-surface); border: 1px solid var(--md-border); border-radius: var(--md-radio-l); padding: 1.25rem; box-shadow: var(--md-shadow-1); transition: box-shadow .25s var(--md-mov), transform .25s var(--md-mov), border-color .25s var(--md-mov); }
+.beneficio-tarjeta:hover { box-shadow: var(--md-shadow-2); transform: translateY(-2px); border-color: color-mix(in srgb, var(--md-primary) 40%, var(--md-border)); }
+.beneficio-tarjeta h3 { font-size: 1.05rem; margin: .9rem 0 .4rem; }
+.beneficio-tarjeta p { color: var(--md-text-secondary); margin: 0; font-size: .93rem; }
+
+.pasos-inicio { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); counter-reset: paso; }
+.pasos-inicio .paso-numerado { margin-bottom: 0; background: var(--md-surface); border: 1px solid var(--md-border); border-radius: var(--md-radio-l); padding: 1.1rem 1.2rem; }
+.pasos-inicio h3 { font-size: 1.05rem; margin-bottom: .25rem; }
+.pasos-inicio p { margin: 0; color: var(--md-text-secondary); font-size: .93rem; }
+.banda-cta { background: var(--md-primary); color: var(--md-on-primary); border-radius: var(--md-radio-xl); padding: clamp(1.5rem, 4vw, 2.5rem); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem; }
+.banda-cta h2 { color: inherit; font-size: clamp(1.3rem, 2.5vw, 1.7rem); margin: 0 0 .25rem; }
+.banda-cta p { margin: 0; opacity: .88; }
+.banda-cta .btn-light { --bs-btn-color: var(--md-primary); --bs-btn-hover-color: var(--md-primary); }
+.banda-cta .btn-outline-light { --bs-btn-color: var(--md-on-primary); --bs-btn-border-color: color-mix(in srgb, var(--md-on-primary) 60%, transparent); --bs-btn-hover-color: var(--md-primary); --bs-btn-hover-bg: var(--md-on-primary); --bs-btn-hover-border-color: var(--md-on-primary); }
+
+/* ============================================================
+   CARPULSE: manual de uso
+   ============================================================ */
+.indice-manual { position: sticky; top: 5.5rem; }
+.indice-manual .etiqueta-seccion { padding-left: .8rem; }
+.indice-manual a { display: flex; align-items: center; gap: .55rem; padding: .5rem .8rem; border-radius: 100px; color: var(--md-text-secondary); font-weight: 500; font-size: .93rem; transition: background-color .2s var(--md-mov), color .2s var(--md-mov); }
+.indice-manual a:hover { background: var(--md-surface-secondary); color: var(--md-text); text-decoration: none; }
+.indice-manual a.activo { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+.indice-manual a .material-symbols-rounded { font-size: 1.15rem; }
+.seccion-manual { scroll-margin-top: 5.5rem; margin-bottom: 1.5rem; }
+.seccion-manual > .card-body { padding: 1.5rem; }
+.seccion-manual h2 { display: flex; align-items: center; gap: .65rem; font-size: 1.3rem; margin-bottom: 1rem; }
+.seccion-manual h2 .material-symbols-rounded { color: var(--md-primary); }
+.seccion-manual p, .seccion-manual li { line-height: 1.65; }
+.seccion-manual ol, .seccion-manual ul { padding-left: 1.25rem; }
+.seccion-manual li + li { margin-top: .35rem; }
+.aviso-manual { display: flex; gap: .75rem; padding: .9rem 1rem; border-radius: var(--md-radio-m); background: var(--md-info-container); color: var(--md-text); margin-top: 1rem; font-size: .93rem; }
+.aviso-manual .material-symbols-rounded { color: var(--md-info); flex-shrink: 0; }
+.aviso-manual p { margin: 0; }
+.accordion { --bs-accordion-bg: var(--md-surface); --bs-accordion-color: var(--md-text); --bs-accordion-border-color: var(--md-border); --bs-accordion-border-radius: var(--md-radio-l); --bs-accordion-inner-border-radius: calc(var(--md-radio-l) - 1px); --bs-accordion-btn-color: var(--md-text); --bs-accordion-btn-bg: var(--md-surface); --bs-accordion-active-color: var(--md-on-primary-container); --bs-accordion-active-bg: var(--md-primary-container); --bs-accordion-btn-focus-box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-primary) 30%, transparent); box-shadow: var(--md-shadow-1); border-radius: var(--md-radio-l); }
+.accordion-button { font-weight: 500; }
+
+/* ============================================================
+   CARPULSE: contacto y nosotros
+   ============================================================ */
+.principios { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+.principio { display: flex; gap: .85rem; align-items: flex-start; }
+.principio h3 { font-size: 1rem; margin-bottom: .2rem; }
+.principio p { margin: 0; font-size: .9rem; color: var(--md-text-secondary); }
+.dato-contacto { display: flex; gap: .85rem; align-items: center; padding: .85rem 1rem; border-radius: var(--md-radio-m); background: var(--md-surface-secondary); color: var(--md-text); }
+.dato-contacto:hover { text-decoration: none; background: var(--md-primary-container); color: var(--md-on-primary-container); }
+.dato-contacto .icono-burbuja { width: 2.5rem; height: 2.5rem; border-radius: var(--md-radio-m); }
+.dato-contacto small { display: block; color: var(--md-text-secondary); }
+.dato-contacto:hover small { color: inherit; }
+.trampa-contacto { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* ============================================================
+   CARPULSE: errores
+   ============================================================ */
+.pagina-error .codigo { font-size: clamp(4.5rem, 16vw, 8rem); font-weight: 700; line-height: 1; color: var(--md-primary); letter-spacing: .02em; }
+.pagina-error .material-symbols-rounded.icono-error { font-size: 3.5rem; color: var(--md-primary); }
+.pagina-error p { color: var(--md-text-secondary); max-width: 28rem; margin-inline: auto; }
+.documento-legal .aviso-provisional { display: flex; gap: .75rem; align-items: center; padding: .9rem 1rem; border-radius: var(--md-radio-m); background: var(--md-warning-container); color: var(--md-text); }

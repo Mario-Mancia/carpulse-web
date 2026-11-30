@@ -1,10 +1,16 @@
-{% if messages %}
-<div class="container pt-3">
+{% load ui %}
+<div id="contenedor-toasts" class="toast-container position-fixed top-0 end-0 p-3" aria-live="polite" aria-atomic="true">
   {% for mensaje in messages %}
-    <div class="alert alert-{% if mensaje.tags == 'error' %}danger{% else %}{{ mensaje.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
-      {{ mensaje }}
-      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+  <div class="toast toast-md toast-{{ mensaje.level_tag|tipo_toast }}" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex align-items-start gap-3 p-3">
+      <span class="material-symbols-rounded toast-icono" aria-hidden="true">{{ mensaje.level_tag|icono_toast }}</span>
+      <div class="flex-grow-1">
+        <strong class="d-block">{{ mensaje.level_tag|titulo_toast }}</strong>
+        <span>{{ mensaje }}</span>
+      </div>
+      <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Cerrar"></button>
     </div>
+    <div class="toast-progreso"></div>
+  </div>
   {% endfor %}
 </div>
-{% endif %}

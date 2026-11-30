@@ -1,0 +1,64 @@
+{% extends "layouts/guest.html" %}
+
+{% block titulo %}Contacto y nosotros · {{ nombre_plataforma }}{% endblock %}
+
+{% block contenido %}
+<div class="encabezado-pagina">
+  <div class="d-flex align-items-center gap-3">
+    <span class="icono-encabezado"><span class="material-symbols-rounded" aria-hidden="true">support_agent</span></span>
+    <div>
+      <h1 class="h3 mb-0">Contacto y nosotros</h1>
+      <p class="text-body-secondary mb-0">Quiénes somos y cómo escribirnos.</p>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <section class="card mb-4" aria-labelledby="titulo-nosotros"><div class="card-body p-4">
+      <span class="eyebrow"><span class="material-symbols-rounded" aria-hidden="true">monitor_heart</span>Nosotros</span>
+      <h2 class="h4" id="titulo-nosotros">La información de tu vehículo, al alcance de todos</h2>
+      <p>{{ nombre_plataforma }} nació para que los dueños de vehículos con OBD2, incluso los modelos anteriores a 2010, puedan entender qué le pasa a su auto sin depender de un taller para cada duda.</p>
+      <p>Una tarjeta {{ nombre_plataforma }} se enlaza con tu vehículo, detecta los eventos importantes y los envía a esta plataforma, donde los ves ordenados, explicados y junto al control de tu mantenimiento y tu combustible.</p>
+      <p class="mb-0">Nuestro objetivo es simple: que puedas anticiparte a las fallas antes de que se conviertan en un problema mayor.</p>
+    </div></section>
+
+    <section class="card" aria-labelledby="titulo-principios"><div class="card-body p-4">
+      <h2 class="h5 mb-3" id="titulo-principios">Lo que nos guía</h2>
+      <div class="principios">
+        <div class="principio"><span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">visibility</span></span><div><h3>Claridad</h3><p>Alertas en lenguaje sencillo, sin códigos que nadie entiende.</p></div></div>
+        <div class="principio"><span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">schedule</span></span><div><h3>Anticipación</h3><p>Avisar a tiempo para que decidas antes de la avería.</p></div></div>
+        <div class="principio"><span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">verified_user</span></span><div><h3>Tu control</h3><p>Tus datos están asociados a tu cuenta y a tu tarjeta.</p></div></div>
+      </div>
+    </div></section>
+  </div>
+
+  <div class="col-lg-5">
+    <section class="card" aria-labelledby="titulo-escribenos"><div class="card-body p-4">
+      <h2 class="h4" id="titulo-escribenos">Escríbenos</h2>
+      {% if plataforma.correo_contacto or plataforma.telefono_contacto or plataforma.sitio_web %}
+      <div class="d-grid gap-2 mb-4">
+        {% if plataforma.correo_contacto %}<a class="dato-contacto" href="mailto:{{ plataforma.correo_contacto }}"><span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">mail</span></span><span><small>Correo</small>{{ plataforma.correo_contacto }}</span></a>{% endif %}
+        {% if plataforma.telefono_contacto %}<a class="dato-contacto" href="tel:{{ plataforma.telefono_contacto }}"><span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">call</span></span><span><small>Teléfono</small>{{ plataforma.telefono_contacto }}</span></a>{% endif %}
+        {% if plataforma.sitio_web %}<a class="dato-contacto" href="{{ plataforma.sitio_web }}" target="_blank" rel="noopener noreferrer"><span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">language</span></span><span><small>Sitio web</small>{{ plataforma.sitio_web }}</span></a>{% endif %}
+      </div>
+      {% endif %}
+
+      {% if puede_escribir %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+        <div class="trampa-contacto" aria-hidden="true">
+          <label for="{{ form.otro_contacto.id_for_label }}">{{ form.otro_contacto.label }}</label>
+          {{ form.otro_contacto }}
+        </div>
+        {% for campo in form.visible_fields %}{% if campo.name != "otro_contacto" %}{% include "components/campo.html" with campo=campo %}{% endif %}{% endfor %}
+        <button class="btn btn-primary w-100" type="submit"><span class="material-symbols-rounded" aria-hidden="true">send</span>Enviar mensaje</button>
+      </form>
+      {% else %}
+      <div class="alert alert-info mb-0" role="status">Por ahora el formulario de contacto no está disponible. Intenta de nuevo más tarde.</div>
+      {% endif %}
+    </div></section>
+  </div>
+</div>
+{% endblock %}

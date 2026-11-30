@@ -1,20 +1,56 @@
-<nav class="navbar navbar-expand-lg cp-barra">
-  <div class="container">
-    <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'guest:inicio' %}">
-      {% if recursos.logo %}<img src="{{ recursos.logo.url }}" alt="{{ recursos.logo.alt|default:nombre_plataforma }}" height="32">{% endif %}
-      <span>{{ nombre_plataforma }}</span>
-    </a>
-    <div class="ms-auto d-flex align-items-center gap-2">
-      {% if user.is_authenticated %}
-        <a class="btn btn-sm btn-outline-light" href="{% url 'redirigir' %}">Mi panel</a>
-        <form method="post" action="{% url 'account_logout' %}" class="m-0">
-          {% csrf_token %}
-          <button class="btn btn-sm btn-light" type="submit">Salir</button>
-        </form>
-      {% else %}
-        <a class="btn btn-sm btn-outline-light" href="{% url 'account_signup' %}">Crear cuenta</a>
-        <a class="btn btn-sm btn-light" href="{% url 'account_login' %}">Ingresar</a>
-      {% endif %}
+{% load ui %}
+{% panel_actual as panel %}
+<header class="barra-superior sticky-top">
+  <nav class="navbar navbar-expand-lg" aria-label="Navegación principal">
+    <div class="container-xxl">
+      <div class="barra-izquierda d-flex align-items-center">
+        <a class="navbar-brand me-0" href="{% if user.is_authenticated %}{% url 'redirigir' %}{% else %}{% url 'guest:inicio' %}{% endif %}">
+          {% include "components/logo.html" %}
+          <span>{{ nombre_plataforma }}</span>
+        </a>
+      </div>
+      <button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#menu-principal" aria-controls="menu-principal" aria-expanded="false" aria-label="Abrir menú">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="menu-principal">
+        <ul class="navbar-nav mx-lg-auto mb-2 mb-lg-0">
+          {% if panel == "customer" %}
+            {% include "components/nav_cliente.html" %}
+          {% elif panel == "gestion" %}
+            {% include "components/nav_gestion.html" %}
+          {% else %}
+            {% include "components/nav_guest.html" %}
+          {% endif %}
+        </ul>
+        <div class="barra-derecha d-flex align-items-center gap-1">
+          <button type="button" class="btn btn-icono" data-alternar-tema aria-label="Cambiar a tema oscuro" aria-pressed="false">
+            <span class="material-symbols-rounded icono-tema" aria-hidden="true">dark_mode</span>
+          </button>
+          {% if user.is_authenticated %}
+          <div class="dropdown">
+            <button class="btn btn-tonal dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <span class="avatar-inicial" aria-hidden="true">{{ user.nombres|inicial }}</span>
+              <span class="d-none d-sm-inline">{{ user.nombres }}</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li class="px-3 py-2"><div class="fw-medium">{{ user.nombre_completo }}</div></li>
+              <li><hr class="dropdown-divider"></li>
+              {% if panel == "guest" %}<li><a class="dropdown-item" href="{% url 'redirigir' %}"><span class="material-symbols-rounded" aria-hidden="true">space_dashboard</span>Mi panel</a></li>{% endif %}
+              <li><a class="dropdown-item" href="{% url 'account_change_password' %}"><span class="material-symbols-rounded" aria-hidden="true">lock_reset</span>Cambiar contraseña</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}
+                  <button type="submit" class="dropdown-item"><span class="material-symbols-rounded" aria-hidden="true">logout</span>Cerrar sesión</button>
+                </form>
+              </li>
+            </ul>
+          </div>
+          {% else %}
+          <a class="btn btn-tonal ms-1" href="{% url 'account_login' %}"><span class="material-symbols-rounded" aria-hidden="true">login</span>Ingresar</a>
+          <a class="btn btn-primary" href="{% url 'account_signup' %}"><span class="material-symbols-rounded" aria-hidden="true">person_add</span>Crear cuenta</a>
+          {% endif %}
+        </div>
+      </div>
     </div>
-  </div>
-</nav>
+  </nav>
+</header>

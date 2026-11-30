@@ -1,7 +1,25 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><title>Error del servidor</title></head>
-<body style="font-family:sans-serif;text-align:center;padding:4rem">
-  <h1>500</h1>
-  <p>Ocurrió un error inesperado. Intente nuevamente más tarde.</p>
-  <a href="/">Volver al inicio</a>
-</body></html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Error del servidor</title>
+  <style>
+    :root { --fondo: #F4F8FC; --texto: #0A2540; --suave: #506B87; --primario: #0F4C81; --sobre: #FFFFFF; }
+    @media (prefers-color-scheme: dark) { :root { --fondo: #08131F; --texto: #E6F0FA; --suave: #9FB5CB; --primario: #6FA8E8; --sobre: #06243F; } }
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2rem; background: var(--fondo); color: var(--texto); font-family: "Exo 2", system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .codigo { font-size: clamp(4.5rem, 16vw, 8rem); font-weight: 700; line-height: 1; color: var(--primario); }
+    p { color: var(--suave); }
+    a { display: inline-block; margin-top: 1rem; padding: .6rem 1.4rem; border-radius: 100px; background: var(--primario); color: var(--sobre); text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div>
+    <div class="codigo">500</div>
+    <h1>Error del servidor</h1>
+    <p>Ocurrió un error inesperado. Intente nuevamente más tarde.</p>
+    <a href="/">Volver al inicio</a>
+  </div>
+</body>
+</html>

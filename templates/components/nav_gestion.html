@@ -1,0 +1,17 @@
+{% load ui %}
+{% es_rol "Administrator" as es_admin %}
+{% activo "gestion:panel" as a %}<li class="nav-item"><a class="nav-link {{ a }}" href="{% url 'gestion:panel' %}"{% if a %} aria-current="page"{% endif %}><span class="material-symbols-rounded" aria-hidden="true">space_dashboard</span>Panel</a></li>
+{% activo "gestion:dispositivos" "gestion:dispositivo_*" as a %}<li class="nav-item"><a class="nav-link {{ a }}" href="{% url 'gestion:dispositivos' %}"{% if a %} aria-current="page"{% endif %}><span class="material-symbols-rounded" aria-hidden="true">memory</span>Dispositivos</a></li>
+{% activo "gestion:clientes" "gestion:cliente_*" as a %}<li class="nav-item"><a class="nav-link {{ a }}" href="{% url 'gestion:clientes' %}"{% if a %} aria-current="page"{% endif %}><span class="material-symbols-rounded" aria-hidden="true">groups</span>Clientes</a></li>
+{% if es_admin %}
+{% activo "gestion:empleado*" "gestion:lotes" "gestion:auditoria" "gestion:configuracion" as grupo %}
+<li class="nav-item dropdown">
+  <a class="nav-link dropdown-toggle {{ grupo }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><span class="material-symbols-rounded" aria-hidden="true">admin_panel_settings</span>Administración</a>
+  <ul class="dropdown-menu">
+    {% activo "gestion:empleado*" as a %}<li><a class="dropdown-item {{ a }}" href="{% url 'gestion:empleados' %}"{% if a %} aria-current="page"{% endif %}><span class="material-symbols-rounded" aria-hidden="true">badge</span>Empleados</a></li>
+    {% activo "gestion:lotes" as a %}<li><a class="dropdown-item {{ a }}" href="{% url 'gestion:lotes' %}"{% if a %} aria-current="page"{% endif %}><span class="material-symbols-rounded" aria-hidden="true">inventory_2</span>Lotes de tarjetas</a></li>
+    {% activo "gestion:auditoria" as a %}<li><a class="dropdown-item {{ a }}" href="{% url 'gestion:auditoria' %}"{% if a %} aria-current="page"{% endif %}><span class="material-symbols-rounded" aria-hidden="true">history</span>Auditoría</a></li>
+    {% activo "gestion:configuracion" as a %}<li><a class="dropdown-item {{ a }}" href="{% url 'gestion:configuracion' %}"{% if a %} aria-current="page"{% endif %}><span class="material-symbols-rounded" aria-hidden="true">tune</span>Configuración</a></li>
+  </ul>
+</li>
+{% endif %}

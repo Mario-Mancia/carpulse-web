@@ -1,0 +1,84 @@
+TASKLIST_FASE6_1.txt — CarPulse · Fase 6.1 (sistema de diseño y módulo guest)
+===========================================================================
+El script solo creó y editó archivos (no ejecutó Python ni Django).
+Esta fase NO cambia modelos: no hay migraciones.
+Los comandos van en tu entorno de Windows, con el entorno virtual activado.
+
+Qué trae esta fase
+------------------
+1. Sistema de diseño (el que reutilizarán 6.2, 6.3 y 6.4)
+     - Bootstrap 5.3 con una capa de tokens Material 3, como 3DFS, con la paleta de CarPulse.
+     - Tema claro y oscuro: sigue al sistema y recuerda tu elección con el botón de la barra (luna/sol).
+     - Tipografía Exo 2 e iconos Material Symbols Rounded (desde Google Fonts; hay opción local, ver el paso 8).
+     - Barra superior con menú por rol, pie de página, avisos emergentes (toasts) y componentes
+       (encabezado de página, estado vacío, campo de formulario).
+2. Módulo guest con 4 páginas
+     - Bienvenida  (/)             hero, beneficios, cómo empezar. Usa el logo, el logo oscuro, el favicon y la imagen principal del panel de configuración.
+     - Manual de uso (/manual/)    índice lateral, 7 secciones y preguntas frecuentes.
+     - Contacto y nosotros (/contacto/)  quiénes somos, datos de contacto y formulario que envía un correo al contacto de la plataforma.
+     - Términos (/terminos/)       sigue provisional (el texto definitivo llega en la fase de cierre).
+3. Las pantallas de las Fases 3 a 5 (cliente y gestión) ya toman los colores, la tipografía y la barra nuevos.
+   Su contenido se rediseña en 6.3 (cliente) y 6.4 (gestión). El login y el registro se rediseñan en 6.2;
+   mientras tanto salen con un estilo provisional.
+
+[ ] 1. Activa tu entorno virtual (como siempre).
+
+[ ] 2. Revisa que no falten migraciones (debe decir "No changes detected")
+        python manage.py makemigrations --check --dry-run
+
+[ ] 3. Corre las pruebas (deben pasar las 479)
+        python manage.py test --settings=config.settings.test
+    Si alguna falla, pégame la salida completa.
+
+[ ] 4. Levanta el servidor
+        python manage.py runserver
+
+[ ] 5. Recorre las páginas públicas SIN iniciar sesión (http://127.0.0.1:8000/)
+    a) Barra: Inicio, Manual de uso, Contacto y nosotros; a la derecha el botón de tema, Ingresar y Crear cuenta.
+       El enlace de la página donde estás se ve resaltado.
+    b) Bienvenida: hero con el tablero de ejemplo (dice "Ejemplo"), 6 beneficios, 3 pasos y la franja final.
+    c) Manual: el índice de la izquierda resalta la sección que vas leyendo; las preguntas frecuentes se abren y se cierran.
+    d) Contacto y nosotros: texto de "Nosotros" y la tarjeta "Escríbenos".
+       Si aún no configuraste el correo de contacto, el formulario no aparece (dice que no está disponible): es lo esperado.
+    e) Reduce la ventana a menos de 992 px: la barra se convierte en un botón de menú.
+    f) Pulsa Tab al cargar una página: aparece "Saltar al contenido".
+
+[ ] 6. Prueba el tema claro y oscuro
+    a) Pulsa el botón de luna/sol: cambia el tema y el icono. Recarga: se conserva.
+    b) Para volver a "seguir al sistema": en las herramientas del navegador (Aplicación > Almacenamiento local)
+       borra la clave "tema" y recarga; toma el tema de tu sistema operativo.
+    c) Comprueba que los textos se leen bien en ambos temas en las 4 páginas.
+
+[ ] 7. Prueba la configuración gráfica y el formulario de contacto
+    Inicia sesión como ADMINISTRADOR y entra a Administración > Configuración (/gestion/configuracion/).
+    a) Escribe un "Correo de contacto" (y, si quieres, teléfono y sitio web) y guarda.
+       Vuelve a /contacto/ SIN sesión: aparecen los datos y el formulario.
+    b) Envía un mensaje de prueba. Debe salir un aviso verde arriba a la derecha ("Recibimos tu mensaje...").
+       Si no configuraste MAIL_HOST en tu .env, el correo no se envía de verdad: se imprime en la terminal donde corre runserver.
+       Si configuraste el correo SMTP, llega al correo de contacto con "Responder a" apuntando al visitante.
+    c) Sube un Logo, un Logo para tema oscuro, un Icono de la pestaña y una Imagen principal del inicio.
+       - El logo aparece en la barra y en el pie; al cambiar de tema se muestra el logo oscuro.
+       - La imagen principal se ve suavizada detrás del hero de la bienvenida.
+       - Si no subes nada, se usa el icono de marca de Material.
+    d) El formulario limita a 5 mensajes por hora desde una misma dirección IP.
+
+[ ] 8. (Opcional) Servir las fuentes desde tu propio servidor
+    Sigue static/fonts/LEEME.txt: copia los 3 archivos .woff2 y añade en config/settings/base.py
+        FUENTES_LOCALES = True
+    Si no haces nada, se usa Google Fonts.
+
+[ ] 9. Revisa los menús por rol (cada uno con su sesión)
+    - CLIENTE:        Mis vehículos, Agregar tarjeta, Ajustes, Manual. Menú de la cuenta: Cambiar contraseña y Cerrar sesión.
+    - OPERADOR:       Panel, Dispositivos, Clientes. No ve el menú "Administración".
+    - ADMINISTRADOR:  lo anterior + Administración (Empleados, Lotes de tarjetas, Auditoría, Configuración).
+    Dentro de un vehículo, "Mis vehículos" queda resaltado. En las páginas públicas, un usuario con sesión
+    ve el menú público y "Mi panel" en el menú de su cuenta.
+
+Notas
+-----
+- La bienvenida y el manual dicen "hasta N vehículos" según el valor configurado en la plataforma.
+- La tabla de tipos de alerta del manual está cubierta por una prueba: si agregas un tipo nuevo de alerta,
+  la prueba avisa que falta explicarlo en el manual.
+- El límite del formulario usa la dirección IP que ve Django. Detrás de un proxy inverso hay que ajustarlo en la fase de producción.
+- Los respaldos de lo que el script reemplazó están en .respaldo/AAAAMMDD-HHMMSS/.
+- Para regenerar esta fase: ./generar-fase6-1.sh -f
