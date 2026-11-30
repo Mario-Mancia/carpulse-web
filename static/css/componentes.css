@@ -198,3 +198,32 @@ main:focus { outline: none; }
 .pagina-error .material-symbols-rounded.icono-error { font-size: 3.5rem; color: var(--md-primary); }
 .pagina-error p { color: var(--md-text-secondary); max-width: 28rem; margin-inline: auto; }
 .documento-legal .aviso-provisional { display: flex; gap: .75rem; align-items: center; padding: .9rem 1rem; border-radius: var(--md-radio-m); background: var(--md-warning-container); color: var(--md-text); }
+
+/* ============================================================
+   Notificaciones (campana y lista)
+   ============================================================ */
+.campana-boton { position: relative; }
+.campana-contador { position: absolute; top: 2px; right: 0; min-width: 1.15rem; height: 1.15rem; padding: 0 .3rem; border-radius: 999px; background: var(--md-error); color: #fff; font-size: .68rem; font-weight: 700; line-height: 1.15rem; text-align: center; pointer-events: none; }
+.campana-contador[hidden] { display: none; }
+.campana-menu { width: min(22rem, calc(100vw - 1.5rem)); padding: 0; overflow: hidden; }
+.campana-encabezado { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .75rem 1rem; border-bottom: 1px solid var(--md-border); }
+.campana-lista { max-height: min(24rem, 60vh); overflow-y: auto; }
+.campana-lista .aviso-fila { padding: .75rem 1rem; border-bottom: 1px solid var(--md-border); }
+.campana-lista .aviso-fila:last-child { border-bottom: 0; }
+.campana-pie { display: block; padding: .7rem 1rem; text-align: center; font-weight: 500; text-decoration: none; border-top: 1px solid var(--md-border); }
+.campana-pie:hover { background: var(--md-surface-secondary); }
+.campana-cargando, .campana-vacia { padding: 1.25rem 1rem; text-align: center; }
+.campana-vacia { display: flex; flex-direction: column; align-items: center; gap: .4rem; }
+.aviso-fila { display: flex; gap: .75rem; align-items: flex-start; }
+.aviso-fila.sin-leer { background: color-mix(in srgb, var(--md-primary) 7%, transparent); }
+.aviso-icono { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--md-primary-container); color: var(--md-primary); }
+.aviso-icono.nivel-aviso { background: var(--md-warning-container); color: var(--md-text); }
+.aviso-icono.nivel-critico { background: var(--md-error-container); color: var(--md-error); }
+.aviso-texto { display: flex; flex-direction: column; min-width: 0; gap: .1rem; }
+.aviso-titulo { font-weight: 600; color: var(--md-text); text-decoration: none; overflow-wrap: anywhere; }
+.aviso-titulo:hover { text-decoration: underline; }
+.aviso-mensaje { color: var(--md-text-secondary); font-size: .9rem; overflow-wrap: anywhere; }
+.aviso-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.aviso-item .aviso-fila { flex: 1 1 18rem; background: transparent; }
+.aviso-acciones { display: flex; flex-wrap: wrap; gap: .5rem; }
+.aviso-acciones form { margin: 0; }

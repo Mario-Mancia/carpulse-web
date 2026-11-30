@@ -1,0 +1,9 @@
+{% autoescape off %}Hola {{ usuario.nombres }},
+
+{{ notificacion.titulo }}
+{% if notificacion.mensaje %}{{ notificacion.mensaje }}
+{% endif %}
+{% if direccion %}Míralo en: {{ direccion }}{% else %}Ingresa a {{ nombre_plataforma }} para ver el detalle.{% endif %}
+
+Recibes este correo porque tienes activados los avisos por correo. Puedes desactivarlos en Ajustes.
+{% endautoescape %}

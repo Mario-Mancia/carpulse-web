@@ -8,6 +8,8 @@ from apps.clientes.services.clientes import asegurar_cliente, guardar_perfil
 from apps.core.services import plataforma
 from apps.dispositivos.models import Dispositivo
 from apps.dispositivos.services.dispositivos import ErrorDispositivos, vincular_dispositivo
+from apps.notificaciones.services import avisos
+from apps.notificaciones.services.recordatorios import revisar_si_toca
 from apps.portal.customer.forms import AjustesForm, TarjetaForm, VehiculoForm
 from apps.portal.filtros import FiltroAlertasForm
 from apps.portal.mixins import ClienteRequeridoMixin
@@ -32,6 +34,7 @@ class PanelView(ClienteRequeridoMixin, View):
     def get(self, request):
         cliente = asegurar_cliente(request.user)
         asegurar_vehiculos(cliente)
+        avisos.intentar(revisar_si_toca, cliente)
         vehiculos = list(vehiculos_de(cliente))
         conteos = selector_alertas.conteo_por_vehiculo([v.pk for v in vehiculos], dias=7)
         for vehiculo in vehiculos:

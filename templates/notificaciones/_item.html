@@ -1,0 +1,8 @@
+<div class="aviso-fila{% if not n.leida %} sin-leer{% endif %}">
+  <span class="aviso-icono nivel-{{ n.nivel }}"><span class="material-symbols-rounded" aria-hidden="true">{{ n.icono }}</span></span>
+  <div class="aviso-texto">
+    <a class="aviso-titulo" href="{% url 'notificaciones:abrir' n.pk %}">{{ n.titulo }}</a>
+    {% if n.mensaje %}<span class="aviso-mensaje">{{ n.mensaje }}</span>{% endif %}
+    <small class="aviso-fecha text-body-secondary">Hace {{ n.creada_en|timesince }}{% if not n.leida %} · <span class="visually-hidden">sin leer</span><span aria-hidden="true">nuevo</span>{% endif %}</small>
+  </div>
+</div>

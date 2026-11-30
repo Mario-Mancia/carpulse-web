@@ -158,3 +158,17 @@ def bs(campo):
     nuevas = [c for c in clase.split() if c not in existentes]
     atributos["class"] = " ".join(existentes + nuevas)
     return campo.as_widget(attrs=atributos)
+
+
+@register.simple_tag(takes_context=True)
+def notificaciones_sin_leer(context):
+    """Cuántos avisos sin leer tiene la persona (una sola consulta por petición). 0 si no hay sesión."""
+    request = context.get("request")
+    usuario = getattr(request, "user", None)
+    if usuario is None or not usuario.is_authenticated:
+        return 0
+    if not hasattr(request, "_notificaciones_sin_leer"):
+        from apps.notificaciones.selectors.notificaciones import cantidad_no_leidas
+
+        request._notificaciones_sin_leer = cantidad_no_leidas(usuario)
+    return request._notificaciones_sin_leer

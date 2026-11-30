@@ -6,6 +6,7 @@ from apps.core.services import plataforma
 from apps.core.validators import validar_codigo
 from apps.dispositivos.models import Dispositivo, EventoDispositivo, LoteTarjetas, TipoEvento
 from apps.dispositivos.services import tarjetas
+from apps.notificaciones.services import avisos
 from apps.usuarios.constants import GRUPO_ADMINISTRADOR
 from apps.vehiculos.services import vehiculos as servicio_vehiculos
 
@@ -115,6 +116,7 @@ def bloquear(dispositivo_id, actor, motivo):
     dispositivo.bloqueado_en = timezone.now()
     dispositivo.save()
     _evento(dispositivo, TipoEvento.BLOQUEADO, actor=actor, cliente=dispositivo.cliente, nota=motivo)
+    avisos.intentar(avisos.avisar_bloqueo, dispositivo, motivo)
     return dispositivo
 
 
@@ -126,6 +128,7 @@ def desbloquear(dispositivo_id, actor):
     dispositivo.bloqueado = False
     dispositivo.save()
     _evento(dispositivo, TipoEvento.DESBLOQUEADO, actor=actor, cliente=dispositivo.cliente)
+    avisos.intentar(avisos.avisar_desbloqueo, dispositivo)
     return dispositivo
 
 
@@ -143,4 +146,5 @@ def desvincular(dispositivo_id, actor, nota=""):
     dispositivo.vinculado_en = None
     dispositivo.save()
     _evento(dispositivo, TipoEvento.DESVINCULADO, actor=actor, cliente=anterior, nota=(nota or "").strip() or None)
+    avisos.intentar(avisos.avisar_desvinculacion, anterior, dispositivo)
     return dispositivo

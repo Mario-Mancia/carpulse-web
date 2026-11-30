@@ -1,0 +1,17 @@
+<div class="campana-encabezado" data-total-sin-leer="{{ total_sin_leer }}">
+  <strong>Notificaciones</strong>
+  {% if total_sin_leer %}
+  <form method="post" action="{% url 'notificaciones:marcar_todas' %}" class="m-0">{% csrf_token %}
+    <input type="hidden" name="siguiente" value="{{ request.get_full_path }}">
+    <button type="submit" class="btn btn-link btn-sm p-0">Marcar todas como leídas</button>
+  </form>
+  {% endif %}
+</div>
+<div class="campana-lista">
+  {% for n in recientes %}
+    {% include "notificaciones/_item.html" with n=n %}
+  {% empty %}
+    <p class="campana-vacia text-body-secondary mb-0"><span class="material-symbols-rounded" aria-hidden="true">notifications_off</span>Todo en orden: no tienes notificaciones.</p>
+  {% endfor %}
+</div>
+<a class="campana-pie" href="{% url 'notificaciones:lista' %}">Ver todas</a>

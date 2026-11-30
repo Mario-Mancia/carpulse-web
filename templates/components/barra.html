@@ -1,4 +1,4 @@
-{% load ui %}
+{% load static ui %}
 {% panel_actual as panel %}
 <header class="barra-superior sticky-top">
   <nav class="navbar navbar-expand-lg" aria-label="Navegación principal">
@@ -27,6 +27,16 @@
             <span class="material-symbols-rounded icono-tema" aria-hidden="true">dark_mode</span>
           </button>
           {% if user.is_authenticated %}
+          {% notificaciones_sin_leer as sin_leer %}
+          <div class="dropdown campana" id="campana-notificaciones" data-url-recientes="{% url 'notificaciones:recientes' %}" data-url-contador="{% url 'notificaciones:contador' %}">
+            <button type="button" class="btn btn-icono campana-boton" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Notificaciones{% if sin_leer %}: {{ sin_leer }} sin leer{% endif %}">
+              <span class="material-symbols-rounded" aria-hidden="true">notifications</span>
+              <span class="campana-contador" data-campana-contador{% if not sin_leer %} hidden{% endif %}>{% if sin_leer > 99 %}99+{% else %}{{ sin_leer }}{% endif %}</span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end campana-menu" data-campana-contenido>
+              <p class="campana-cargando text-body-secondary mb-0">Cargando…</p>
+            </div>
+          </div>
           <div class="dropdown">
             <button class="btn btn-tonal dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
               <span class="avatar-inicial" aria-hidden="true">{{ user.nombres|inicial }}</span>
@@ -53,4 +63,5 @@
       </div>
     </div>
   </nav>
+<script src="{% static 'js/notificaciones.js' %}" defer></script>
 </header>

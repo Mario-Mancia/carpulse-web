@@ -17,6 +17,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.dispositivos.models import Dispositivo
+from apps.notificaciones.services import avisos
 from apps.telemetria.models import Alerta, Severidad, Sincronizacion, TipoAlerta
 from apps.vehiculos.services import vehiculos as servicio_vehiculos
 
@@ -174,6 +175,8 @@ def procesar_sincronizacion(dispositivo, carga, ip=None, ahora=None):
         [Alerta(dispositivo=dispositivo, vehiculo=vehiculo, sincronizacion=sincronizacion, **d) for d in nuevos],
         ignore_conflicts=True,
     )
+    if nuevos:
+        avisos.intentar(avisos.avisar_alertas_nuevas, vehiculo, sincronizacion, nuevos)
     Dispositivo.objects.filter(pk=dispositivo.pk).update(ultima_sincronizacion=ahora, actualizado_en=ahora)
     servicio_vehiculos.aplicar_reporte(
         vehiculo,
