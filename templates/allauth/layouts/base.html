@@ -1,13 +1,30 @@
 {% extends "layouts/guest.html" %}
+{% load static ui %}
 
-{% block titulo %}{% block head_title %}{% endblock head_title %}{% endblock %}
+{% block titulo %}{% block head_title %}{% endblock head_title %} · {{ nombre_plataforma }}{% endblock %}
 
-{% block estilos %}{% block extra_head %}{% endblock extra_head %}{% endblock %}
+{% block estilos %}<link href="{% static 'css/acceso.css' %}" rel="stylesheet">{% block extra_head %}{% endblock extra_head %}{% endblock %}
 
 {% block contenido %}
-<div class="mx-auto cp-auth auth-contenido">
-  {% block body %}{% block content %}{% endblock content %}{% endblock body %}
+<div class="acceso{% if not user.is_authenticated %} con-lateral{% endif %} {% block ancho %}{% endblock ancho %}">
+  {% if not user.is_authenticated %}
+  <aside class="acceso-lateral{% if recursos.imagen_acceso %} con-imagen{% endif %}"{% if recursos.imagen_acceso %} style="--acceso-imagen: url('{{ recursos.imagen_acceso.url }}');"{% endif %}>
+    <span class="acceso-marca"><span class="material-symbols-rounded" aria-hidden="true">monitor_heart</span>{{ nombre_plataforma }}</span>
+    <div>
+      <h2>Tu vehículo, siempre al tanto</h2>
+      <ul class="acceso-puntos">
+        <li><span class="material-symbols-rounded" aria-hidden="true">notifications_active</span>Alertas claras cuando algo cambia en tu vehículo.</li>
+        <li><span class="material-symbols-rounded" aria-hidden="true">build</span>Mantenimiento y combustible en un solo lugar.</li>
+        <li><span class="material-symbols-rounded" aria-hidden="true">credit_card</span>Tu tarjeta {{ nombre_plataforma }} enlazada a tu cuenta.</li>
+      </ul>
+    </div>
+  </aside>
+  {% endif %}
+  <section class="acceso-cuerpo">
+    <span class="auth-icono"><span class="material-symbols-rounded" aria-hidden="true">{% icono_acceso %}</span></span>
+    {% block body %}{% block content %}{% endblock content %}{% endblock body %}
+  </section>
 </div>
 {% endblock %}
 
-{% block scripts %}{% block extra_body %}{% endblock extra_body %}{% endblock %}
+{% block scripts %}<script src="{% static 'js/acceso.js' %}" defer></script>{% block extra_body %}{% endblock extra_body %}{% endblock %}

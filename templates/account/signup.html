@@ -1,0 +1,25 @@
+{% extends "account/base_entrance.html" %}
+{% load allauth %}
+
+{% block head_title %}Crear cuenta{% endblock head_title %}
+
+{% block ancho %}auth-ancho{% endblock ancho %}
+
+{% block content %}
+  {% element h1 %}Crea tu cuenta{% endelement %}
+  {% element p %}Necesitas la tarjeta de tu dispositivo {{ nombre_plataforma }}: trae un serial y un código de un solo uso.{% endelement %}
+  {% url 'account_signup' as signup_url %}
+  {% element form form=form method="post" action=signup_url tags="entrance,signup" %}
+    {% slot body %}
+      {% csrf_token %}
+      {% element fields form=form unlabeled=True %}
+      {% endelement %}
+      {{ redirect_field }}
+    {% endslot %}
+    {% slot actions %}
+      {% element button tags="prominent,signup" type="submit" %}Crear cuenta{% endelement %}
+    {% endslot %}
+  {% endelement %}
+  {% include "socialaccount/snippets/login.html" with page_layout="entrance" %}
+  <p class="auth-pie">¿Ya tienes cuenta? <a href="{% url 'account_login' %}">Inicia sesión</a></p>
+{% endblock content %}

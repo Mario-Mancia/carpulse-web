@@ -534,36 +534,7 @@ textarea.form-control { min-height: 5.5rem; }
    10. ACCESO (páginas de allauth y compatibilidad con la Fase 5)
    ============================================================ */
 .cp-auth { max-width: 460px; }
-/* Páginas de allauth sin plantilla propia (se rediseñan en la Fase 6.2) */
-.auth-contenido { max-width: 34rem; margin: 1.5rem auto; background: var(--md-surface); border: 1px solid var(--md-border); border-radius: var(--md-radio-xl); box-shadow: var(--md-shadow-2); padding: 2rem; }
-.auth-contenido h1 { font-size: 1.5rem; margin-bottom: 1rem; }
-.auth-contenido p, .auth-contenido li { color: var(--md-text-secondary); }
-.auth-contenido form { display: flex; flex-direction: column; gap: .9rem; margin-top: 1rem; }
-.auth-contenido label { font-weight: 500; font-size: .85rem; color: var(--md-text-secondary); display: block; margin-bottom: .25rem; }
-.auth-contenido input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]) {
-    width: 100%;
-    background: var(--md-surface-secondary);
-    color: var(--md-text);
-    border: 1px solid var(--md-border);
-    border-radius: var(--md-radio-m);
-    padding: .65rem .9rem;
-}
-.auth-contenido input:focus { outline: 0; border-color: var(--md-primary); box-shadow: 0 0 0 1px var(--md-primary); background: var(--md-surface); }
-.auth-contenido button,
-.auth-contenido input[type="submit"] {
-    background: var(--md-primary);
-    color: var(--md-on-primary);
-    border: 0;
-    border-radius: 100px;
-    padding: .6rem 1.4rem;
-    font-weight: 500;
-    cursor: pointer;
-    box-shadow: var(--md-shadow-1);
-    transition: background-color .2s var(--md-mov), box-shadow .2s var(--md-mov);
-}
-.auth-contenido button:hover { background: var(--md-primary-hover); box-shadow: var(--md-shadow-2); }
-.auth-contenido ul.errorlist, .auth-contenido .errorlist { list-style: none; padding: .5rem .8rem; margin: .4rem 0 0; background: var(--md-error-container); color: var(--md-error); border-radius: var(--md-radio-s); font-size: .85rem; }
-.auth-contenido hr { margin: 1.25rem 0; }
+/* Las pantallas de allauth se estilizan en static/css/acceso.css (Fase 6.2). */
 
 
 /* ============================================================

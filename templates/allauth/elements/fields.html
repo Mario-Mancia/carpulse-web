@@ -1,0 +1,30 @@
+{% load ui %}
+{% if attrs.form.non_field_errors %}
+<div class="alert alert-danger d-flex align-items-start gap-2" role="alert">
+  <span class="material-symbols-rounded" aria-hidden="true">error</span>
+  <div>{% for error in attrs.form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>
+</div>
+{% endif %}
+<div class="auth-campos">
+{% for campo in attrs.form %}
+  {% if campo.is_hidden %}
+    {{ campo }}
+  {% else %}
+    {% with grupo=campo|grupo_campo %}{% if grupo %}<div class="auth-grupo"><span class="material-symbols-rounded" aria-hidden="true">{{ grupo.1 }}</span>{{ grupo.0 }}</div>{% endif %}{% endwith %}
+    <div class="auth-campo {{ campo|clase_campo }}">
+      {% if campo|es_casilla %}
+      <div class="form-check">{{ campo|bs }}<label class="form-check-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label></div>
+      {% else %}
+      <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}{% if not campo.field.required and "opcional" not in campo.label|lower %} <span class="text-body-secondary">(opcional)</span>{% endif %}</label>
+      {% if campo|es_clave %}
+      <div class="input-group">{{ campo|bs }}<button class="btn btn-outline-secondary" type="button" data-ver-clave aria-label="Mostrar contraseña" aria-pressed="false"><span class="material-symbols-rounded" aria-hidden="true">visibility</span></button></div>
+      {% else %}
+      {{ campo|bs }}
+      {% endif %}
+      {% endif %}
+      {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
+      {% for error in campo.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+    </div>
+  {% endif %}
+{% endfor %}
+</div>

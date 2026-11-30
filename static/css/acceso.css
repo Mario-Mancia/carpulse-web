@@ -1,0 +1,70 @@
+/* Pantallas de acceso y cuenta (Fase 6.2). Usa los tokens de app.css. */
+.acceso {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 30rem;
+    margin: 1.5rem auto;
+    background: var(--md-surface);
+    border: 1px solid var(--md-border);
+    border-radius: var(--md-radio-xl);
+    box-shadow: var(--md-shadow-2);
+    overflow: hidden;
+}
+.acceso.auth-ancho { max-width: 44rem; }
+.acceso-cuerpo { padding: 2rem; min-width: 0; }
+@media (max-width: 575.98px) { .acceso-cuerpo { padding: 1.4rem; } }
+
+.acceso-lateral { display: none; }
+@media (min-width: 992px) {
+    .acceso.con-lateral { max-width: 64rem; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+    .acceso.con-lateral.auth-ancho { max-width: 72rem; }
+    .acceso-lateral {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 2rem;
+        padding: 2.25rem;
+        color: #fff;
+        background: linear-gradient(155deg, #0F4C81 0%, #08203A 100%);
+        overflow: hidden;
+    }
+    .acceso-lateral.con-imagen::before { content: ""; position: absolute; inset: 0; background-image: var(--acceso-imagen); background-size: cover; background-position: center; opacity: .3; }
+    .acceso-lateral > * { position: relative; }
+}
+.acceso-marca { display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; font-size: 1.2rem; }
+.acceso-marca .material-symbols-rounded { font-size: 1.8rem; }
+.acceso-lateral h2 { font-size: 1.7rem; font-weight: 700; line-height: 1.2; margin-bottom: 1.25rem; color: #fff; }
+.acceso-puntos { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; }
+.acceso-puntos li { display: flex; align-items: flex-start; gap: .75rem; color: rgba(255, 255, 255, .9); }
+.acceso-puntos .material-symbols-rounded { background: rgba(255, 255, 255, .16); border-radius: var(--md-radio-m); padding: .35rem; font-size: 1.4rem; }
+
+.auth-icono { width: 3rem; height: 3rem; border-radius: var(--md-radio-l); background: var(--md-primary-container); color: var(--md-on-primary-container); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1rem; }
+.auth-icono .material-symbols-rounded { font-size: 1.7rem; }
+.auth-titulo { font-size: 1.6rem; font-weight: 700; margin-bottom: .4rem; }
+.auth-subtitulo { font-size: 1.1rem; font-weight: 600; margin: 1.75rem 0 .75rem; }
+.auth-texto { color: var(--md-text-secondary); margin-bottom: 1.25rem; }
+.auth-pie { text-align: center; color: var(--md-text-secondary); margin: 1.5rem 0 0; font-size: .92rem; }
+.auth-panel { margin-top: 1.5rem; }
+
+.auth-campos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.auth-campo { grid-column: 1 / -1; min-width: 0; }
+@media (min-width: 576px) {
+    .auth-ancho .auth-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .auth-ancho .auth-campo.campo-mitad { grid-column: span 1; }
+}
+.auth-grupo { grid-column: 1 / -1; display: flex; align-items: center; gap: .5rem; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; color: var(--md-primary); margin-top: .5rem; padding-bottom: .4rem; border-bottom: 1px solid var(--md-border); }
+.auth-grupo:first-child { margin-top: 0; }
+.auth-grupo .material-symbols-rounded { font-size: 1.2rem; }
+.auth-campo .form-text ul { padding-left: 1.1rem; margin: .25rem 0 0; }
+.enlace-olvido { display: inline-block; font-size: .88rem; margin-top: .15rem; }
+
+.auth-formulario { margin: 0; }
+.auth-acciones { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.5rem; }
+.auth-acciones > button.btn:only-of-type,
+.auth-acciones > a.btn:only-of-type { width: 100%; }
+
+.auth-separador { display: flex; align-items: center; gap: .75rem; color: var(--md-text-secondary); font-size: .82rem; margin: 1.5rem 0 1rem; }
+.auth-separador::before, .auth-separador::after { content: ""; flex: 1; border-top: 1px solid var(--md-border); }
+.auth-proveedores { display: grid; gap: .6rem; }
+.btn-proveedor { display: flex; align-items: center; justify-content: center; gap: .6rem; }

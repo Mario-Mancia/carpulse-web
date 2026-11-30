@@ -1,0 +1,4 @@
+<form method="{{ attrs.method }}"{% if attrs.action %} action="{{ attrs.action }}"{% endif %} class="auth-formulario">
+  {% slot body %}{% endslot %}
+  {% if slots.actions %}<div class="auth-acciones">{% slot actions %}{% endslot %}</div>{% endif %}
+</form>

@@ -1,0 +1,23 @@
+{% extends "socialaccount/base_entrance.html" %}
+{% load allauth %}
+
+{% block head_title %}Completar registro{% endblock head_title %}
+
+{% block ancho %}auth-ancho{% endblock ancho %}
+
+{% block content %}
+  {% element h1 %}Último paso{% endelement %}
+  {% element p %}Vas a entrar a {{ nombre_plataforma }} con tu cuenta de {{ account.get_provider.name }}. Completa tus datos y vincula la tarjeta de tu dispositivo para terminar.{% endelement %}
+  {% url 'socialaccount_signup' as action_url %}
+  {% element form form=form method="post" action=action_url %}
+    {% slot body %}
+      {% csrf_token %}
+      {% element fields form=form unlabeled=True %}
+      {% endelement %}
+      {{ redirect_field }}
+    {% endslot %}
+    {% slot actions %}
+      {% element button type="submit" tags="prominent,signup" %}Crear cuenta{% endelement %}
+    {% endslot %}
+  {% endelement %}
+{% endblock content %}

@@ -1,7 +1,7 @@
 """Etiquetas de plantilla de la interfaz: panel actual, enlace activo, rol y avisos emergentes."""
 from fnmatch import fnmatchcase
 
-from django import template
+from django import forms, template
 
 register = template.Library()
 
@@ -74,3 +74,85 @@ def inicial(valor):
     """Primera letra en mayúscula (para el avatar)."""
     texto = str(valor or "").strip()
     return texto[:1].upper()
+
+
+# ---- Pantallas de acceso (Fase 6.2) ----
+
+ICONOS_ACCESO = {
+    "account_login": "login",
+    "account_signup": "person_add",
+    "account_reset_password": "lock_reset",
+    "account_reset_password_done": "mark_email_read",
+    "account_reset_password_from_key": "key",
+    "account_reset_password_from_key_done": "check_circle",
+    "account_email_verification_sent": "mark_email_unread",
+    "account_confirm_email": "mark_email_read",
+    "account_email": "alternate_email",
+    "account_change_password": "password",
+    "account_set_password": "password",
+    "account_logout": "logout",
+    "account_inactive": "block",
+    "account_reauthenticate": "verified_user",
+    "socialaccount_signup": "person_add",
+    "socialaccount_login_error": "error",
+    "socialaccount_login_cancelled": "cancel",
+    "socialaccount_connections": "link",
+}
+ICONO_ACCESO_POR_DEFECTO = "shield_person"
+CAMPOS_MITAD = {"nombres", "apellidos", "serial", "codigo"}
+GRUPOS_REGISTRO = {
+    "nombres": ("Tus datos", "badge"),
+    "password1": ("Tu contraseña", "lock"),
+    "serial": ("Tu tarjeta", "credit_card"),
+}
+
+
+@register.simple_tag(takes_context=True)
+def icono_acceso(context):
+    """Icono Material de la cabecera de cada pantalla de acceso, según el nombre de la ruta."""
+    request = context.get("request")
+    resolucion = getattr(request, "resolver_match", None)
+    nombre = resolucion.url_name if resolucion else ""
+    return ICONOS_ACCESO.get(nombre, ICONO_ACCESO_POR_DEFECTO)
+
+
+@register.filter
+def es_casilla(campo):
+    return isinstance(campo.field.widget, (forms.CheckboxInput, forms.RadioSelect, forms.CheckboxSelectMultiple))
+
+
+@register.filter
+def es_clave(campo):
+    return isinstance(campo.field.widget, forms.PasswordInput)
+
+
+@register.filter
+def clase_campo(campo):
+    """Los campos cortos (nombres, serial...) comparten fila en los formularios anchos."""
+    return "campo-mitad" if campo.name in CAMPOS_MITAD else ""
+
+
+@register.filter
+def grupo_campo(campo):
+    """Título de grupo (texto, icono) que precede a ciertos campos del registro con tarjeta."""
+    if "serial" not in campo.form.fields:
+        return None
+    return GRUPOS_REGISTRO.get(campo.name)
+
+
+@register.filter
+def bs(campo):
+    """Dibuja el control con las clases de Bootstrap y marca los errores."""
+    widget = campo.field.widget
+    if isinstance(widget, (forms.CheckboxInput, forms.RadioSelect, forms.CheckboxSelectMultiple)):
+        clase = "form-check-input"
+    elif isinstance(widget, (forms.Select, forms.SelectMultiple)):
+        clase = "form-select"
+    else:
+        clase = "form-control"
+    atributos = {}
+    if campo.errors:
+        clase += " is-invalid"
+        atributos["aria-invalid"] = "true"
+    atributos["class"] = f"{widget.attrs.get('class', '')} {clase}".strip()
+    return campo.as_widget(attrs=atributos)

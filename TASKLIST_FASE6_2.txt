@@ -1,0 +1,81 @@
+TASKLIST_FASE6_2.txt — CarPulse · Fase 6.2 (módulo de acceso: login, registro, cuenta)
+=====================================================================================
+El script solo creó y editó archivos (no ejecutó Python ni Django).
+Esta fase NO cambia modelos: no hay migraciones.
+Los comandos van en tu entorno de Windows, con el entorno virtual activado.
+
+Qué trae esta fase
+------------------
+Todas las pantallas de allauth (acceso, registro, recuperar contraseña, correos, cambiar contraseña,
+cerrar sesión, Google...) toman el diseño de CarPulse sin tocar la lógica de login ni de registro:
+reemplazamos los "elementos" que allauth usa para dibujar botones, campos y formularios.
+  1. Ingresar (/cuenta/login/): panel azul con la marca a la izquierda (solo en pantallas anchas), tarjeta con
+     correo y contraseña (con ojito para verla), "Recuérdame", "¿Olvidaste tu contraseña?" y enlace a crear cuenta.
+  2. Crear cuenta (/cuenta/signup/): formulario ancho en tres grupos: "Tus datos", "Tu contraseña" y
+     "Tu tarjeta" (serial y código, con su texto de ayuda).
+  3. Google: si configuras GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET aparece "Continuar con Google" y,
+     para una cuenta nueva, la pantalla "Último paso" pide los datos y la tarjeta.
+  4. Recuperar contraseña, aviso de correo enviado, confirmar correo, cambiar contraseña, correos de la cuenta
+     y cerrar sesión: misma tarjeta, con un icono propio en la cabecera de cada pantalla.
+  5. Las pantallas de cuenta de un usuario con sesión no llevan el panel azul y conservan el menú de su rol.
+
+[ ] 1. Activa tu entorno virtual (como siempre).
+
+[ ] 2. Revisa que no falten migraciones (debe decir "No changes detected")
+        python manage.py makemigrations --check --dry-run
+
+[ ] 3. Corre las pruebas (deben pasar las 513)
+        python manage.py test --settings=config.settings.test
+    Si alguna falla, pégame la salida completa.
+
+[ ] 4. Levanta el servidor
+        python manage.py runserver
+
+[ ] 5. Ingresar (SIN sesión, desde el botón "Ingresar" de la barra)
+    a) Panel azul a la izquierda con 3 puntos; a la derecha la tarjeta. Reduce la ventana a menos de 992 px:
+       el panel azul desaparece y queda solo la tarjeta.
+    b) Pulsa el ojito del campo de contraseña: la muestra y la oculta (el icono cambia).
+    c) Escribe una contraseña incorrecta: sale una alerta roja dentro de la tarjeta.
+    d) "¿Olvidaste tu contraseña?" lleva a la recuperación; "Créala con tu tarjeta" lleva al registro.
+    e) Entra con un usuario válido: te lleva a tu panel (cliente o gestión, según el rol).
+
+[ ] 6. Crear cuenta (SIN sesión)
+    a) Los campos salen en grupos. Nombres/Apellidos y Serial/Código comparten fila en pantallas anchas.
+    b) Debajo de Serial y Código se ve su ayuda ("Viene impreso en la tarjeta...", "Es de un solo uso...").
+    c) Escribe dos contraseñas distintas: el campo se marca en rojo con su mensaje y lo demás se conserva.
+    d) Escribe un código incorrecto: alerta roja "no es válida".
+    e) Registra una cuenta real con una tarjeta de un lote: debe llevarte a "Verifica tu correo" (icono de sobre).
+       Si no configuraste MAIL_HOST, el correo aparece en la terminal de runserver; abre el enlace de confirmación.
+
+[ ] 7. Recuperar contraseña
+    a) Desde el login, pide el correo: llegas a la pantalla de aviso (mensaje genérico, no revela si el correo existe).
+    b) Abre el enlace del correo (en la terminal de runserver si usas la consola): pantalla para elegir la nueva contraseña.
+       Un enlace usado o vencido muestra el aviso de enlace inválido con el enlace para pedir otro.
+
+[ ] 8. Con sesión de CLIENTE, abre desde el menú de tu cuenta:
+    a) Cambiar contraseña: tres campos con ojito, sin panel azul y con el menú de cliente arriba.
+    b) Correos (/cuenta/email/): lista con insignias (Verificado / Principal), botones para hacer principal,
+       reenviar verificación y quitar, y el formulario para añadir otro correo.
+    c) Cerrar sesión: pide confirmación y vuelve al inicio.
+
+[ ] 9. Temas claro y oscuro
+    Cambia con el botón de luna/sol en el login, el registro y una pantalla de cuenta. Los textos, los campos,
+    las alertas y el panel azul deben leerse bien en ambos.
+
+[ ] 10. (Opcional) Imagen del acceso
+    Inicia sesión como ADMINISTRADOR, entra a Administración > Configuración, sube "Imagen de acceso y registro"
+    y cierra sesión: el panel azul del login muestra la imagen suavizada. Si no subes nada, queda el degradado.
+
+[ ] 11. (Opcional) Google
+    Con GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET en tu .env y la URI de redirección registrada en Google
+    (http://127.0.0.1:8000/cuenta/google/login/callback/), el login y el registro muestran "Continuar con Google".
+    Allauth muestra primero una pantalla de confirmación ("Continuar") y después la de Google.
+    Una cuenta nueva llega a "Último paso", donde se piden nombres, teléfono y la tarjeta.
+
+Notas
+-----
+- Las pantallas que no tienen plantilla propia (correos, contraseña, Google, etc.) usan los textos en español de allauth.
+  Si algún texto te parece mejorable, dímelo y lo ajusto en el retoque de acceso.
+- Se eliminó el estilo provisional ".auth-contenido" de app.css: ahora todo vive en static/css/acceso.css.
+- Los respaldos de lo que el script reemplazó están en .respaldo/AAAAMMDD-HHMMSS/.
+- Para regenerar esta fase: ./generar-fase6-2.sh -f
