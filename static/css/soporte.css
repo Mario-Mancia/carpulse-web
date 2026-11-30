@@ -1,0 +1,21 @@
+/* Soporte: conversación de tickets, filas, calificación y distribución. */
+.conversacion { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .85rem; }
+.mensaje { max-width: min(42rem, 92%); padding: .75rem 1rem; border-radius: var(--md-radio-l); border: 1px solid var(--md-border); background: var(--md-surface-secondary); }
+.mensaje.del-cliente { align-self: flex-end; background: var(--md-primary-container); color: var(--md-on-primary-container); border-color: transparent; }
+.mensaje.del-equipo { align-self: flex-start; }
+.mensaje.nota-interna { align-self: stretch; max-width: 100%; background: var(--md-warning-container); border-style: dashed; }
+.mensaje-cabecera { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; margin-bottom: .25rem; font-size: .85rem; }
+.mensaje-cabecera time, .mensaje-evento time { font-size: .78rem; opacity: .75; }
+.mensaje-texto { overflow-wrap: anywhere; }
+.mensaje-evento { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem; font-size: .85rem; color: var(--md-text-secondary); }
+.mensaje-evento .material-symbols-rounded { font-size: 1rem; }
+.fila-ticket { display: flex; align-items: center; justify-content: space-between; gap: 1rem; text-decoration: none; color: inherit; }
+.fila-ticket:hover .fila-ticket-titulo { text-decoration: underline; }
+.fila-ticket-texto { display: flex; flex-direction: column; min-width: 0; }
+.fila-ticket-titulo { font-weight: 600; overflow-wrap: anywhere; }
+.estrellas { display: flex; flex-wrap: wrap; gap: .5rem; }
+.distribucion li { display: grid; grid-template-columns: 1.5rem 1fr 2.5rem; align-items: center; gap: .75rem; margin-bottom: .6rem; }
+.distribucion-barra { display: block; height: .7rem; border-radius: 999px; background: var(--md-surface-secondary); overflow: hidden; border: 1px solid var(--md-border); }
+.distribucion-barra > span { display: block; height: 100%; background: var(--md-primary); border-radius: 999px; }
+.distribucion-etiqueta { font-weight: 600; }
+.distribucion-valor { text-align: end; color: var(--md-text-secondary); }

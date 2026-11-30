@@ -1,0 +1,103 @@
+{% extends "layouts/panel.html" %}
+{% load static %}
+
+{% block titulo %}{{ ticket.numero }} · {{ nombre_plataforma }}{% endblock %}
+{% block estilos_panel %}<link href="{% static 'css/soporte.css' %}" rel="stylesheet">{% endblock %}
+
+{% block contenido %}
+<a class="volver btn btn-link btn-sm px-0" href="{% url 'gestion:tickets' %}"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>Tickets</a>
+<div class="encabezado-pagina">
+  <div class="d-flex align-items-center gap-3 min-w-0">
+    <span class="icono-encabezado"><span class="material-symbols-rounded" aria-hidden="true">forum</span></span>
+    <div class="min-w-0">
+      <h1 class="h3 mb-1">{{ ticket.asunto }}</h1>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="text-body-secondary">{{ ticket.numero }}</span>
+        {% include "components/estado_ticket.html" with ticket=ticket %}
+        {% include "components/prioridad_ticket.html" with ticket=ticket %}
+        <span class="text-body-secondary">{{ ticket.get_categoria_display }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card mb-4"><div class="card-body p-4">
+      {% include "components/conversacion.html" with mensajes=mensajes para_personal=True %}
+    </div></div>
+
+    <div class="card"><div class="card-body p-4">
+      <h2 class="titulo-tarjeta"><span class="material-symbols-rounded" aria-hidden="true">reply</span>Responder</h2>
+      <form method="post" action="{% url 'gestion:ticket_responder' ticket.pk %}" novalidate>
+        {% csrf_token %}
+        {% include "components/formulario.html" with form=form_respuesta %}
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-primary" type="submit" name="accion" value="responder"><span class="material-symbols-rounded" aria-hidden="true">send</span>Enviar al cliente</button>
+          <button class="btn btn-outline-secondary" type="submit" name="accion" value="nota"><span class="material-symbols-rounded" aria-hidden="true">lock</span>Guardar nota interna</button>
+        </div>
+        <div class="form-text mt-2">La respuesta le llega al cliente como notificación (y por correo si lo tiene activado). La nota interna solo la ve el equipo.</div>
+      </form>
+    </div></div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card mb-4"><div class="card-body p-4">
+      <h2 class="titulo-tarjeta"><span class="material-symbols-rounded" aria-hidden="true">person</span>Cliente</h2>
+      <p class="mb-1 fw-medium">{{ ticket.cliente.nombre_visible }}</p>
+      <p class="mb-1 text-body-secondary">{{ ticket.cliente.correo }}</p>
+      {% if ticket.cliente.telefono %}<p class="mb-1 text-body-secondary">{{ ticket.cliente.telefono }}</p>{% endif %}
+      {% if ticket.vehiculo %}<p class="mb-1 text-body-secondary">Vehículo: {{ ticket.vehiculo.alias }}</p>{% endif %}
+      <p class="mb-2 small text-body-secondary">Abierto el {{ ticket.creado_en|date:"d/m/Y H:i" }}</p>
+      <a class="btn btn-sm btn-outline-primary" href="{% url 'gestion:cliente_detalle' ticket.cliente.pk %}"><span class="material-symbols-rounded" aria-hidden="true">visibility</span>Ver cliente</a>
+    </div></div>
+
+    <div class="card mb-4"><div class="card-body p-4">
+      <h2 class="titulo-tarjeta"><span class="material-symbols-rounded" aria-hidden="true">tune</span>Gestión</h2>
+
+      <form method="post" action="{% url 'gestion:ticket_estado' ticket.pk %}" class="mb-3">{% csrf_token %}
+        <label class="form-label" for="{{ form_estado.estado.id_for_label }}">Estado</label>
+        <div class="input-group">{{ form_estado.estado }}<button class="btn btn-outline-primary" type="submit">Cambiar</button></div>
+      </form>
+
+      <form method="post" action="{% url 'gestion:ticket_prioridad' ticket.pk %}" class="mb-3">{% csrf_token %}
+        <label class="form-label" for="{{ form_prioridad.prioridad.id_for_label }}">Prioridad</label>
+        <div class="input-group">{{ form_prioridad.prioridad }}<button class="btn btn-outline-primary" type="submit">Cambiar</button></div>
+      </form>
+
+      <div>
+        <div class="form-label">Responsable</div>
+        <p class="mb-2">{% if ticket.asignado_a %}{{ ticket.asignado_a.nombre_completo }}{% else %}<span class="text-body-secondary">Sin responsable</span>{% endif %}</p>
+        {% if es_administrador %}
+        <form method="post" action="{% url 'gestion:ticket_asignar' ticket.pk %}">{% csrf_token %}
+          <label class="visually-hidden" for="asignado">Asignar a</label>
+          <div class="input-group">
+            <select class="form-select" name="asignado" id="asignado">
+              <option value="">Sin responsable</option>
+              {% for p in personal %}<option value="{{ p.pk }}"{% if p.pk == ticket.asignado_a_id %} selected{% endif %}>{{ p.nombre_completo }}</option>{% endfor %}
+            </select>
+            <button class="btn btn-outline-primary" type="submit">Asignar</button>
+          </div>
+        </form>
+        {% else %}
+        <div class="d-flex flex-wrap gap-2">
+          {% if not es_mio %}
+          <form method="post" action="{% url 'gestion:ticket_asignar' ticket.pk %}">{% csrf_token %}<input type="hidden" name="asignado" value="yo"><button class="btn btn-sm btn-outline-primary" type="submit"><span class="material-symbols-rounded" aria-hidden="true">back_hand</span>Tomar ticket</button></form>
+          {% else %}
+          <form method="post" action="{% url 'gestion:ticket_asignar' ticket.pk %}">{% csrf_token %}<input type="hidden" name="asignado" value=""><button class="btn btn-sm btn-outline-secondary" type="submit">Soltar ticket</button></form>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div></div>
+
+    {% if ticket.calificacion %}
+    <div class="card"><div class="card-body p-4">
+      <h2 class="titulo-tarjeta"><span class="material-symbols-rounded" aria-hidden="true">star</span>Calificación del cliente</h2>
+      <p class="mb-1"><strong>{{ ticket.calificacion }} de 5</strong></p>
+      {% if ticket.comentario_calificacion %}<p class="mb-0 text-body-secondary">{{ ticket.comentario_calificacion }}</p>{% endif %}
+    </div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

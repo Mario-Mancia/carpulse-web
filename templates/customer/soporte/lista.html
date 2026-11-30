@@ -1,0 +1,43 @@
+{% extends "layouts/panel.html" %}
+{% load static %}
+
+{% block titulo %}Soporte · {{ nombre_plataforma }}{% endblock %}
+{% block estilos_panel %}<link href="{% static 'css/soporte.css' %}" rel="stylesheet">{% endblock %}
+
+{% block contenido %}
+<div class="encabezado-pagina">
+  <div class="d-flex align-items-center gap-3 min-w-0">
+    <span class="icono-encabezado"><span class="material-symbols-rounded" aria-hidden="true">support_agent</span></span>
+    <div class="min-w-0">
+      <h1 class="h3 mb-0">Soporte</h1>
+      <p class="text-body-secondary mb-0">¿Algo no funciona o tienes una idea? Escríbenos aquí.</p>
+    </div>
+  </div>
+  <div><a class="btn btn-primary" href="{% url 'customer:ticket_nuevo' %}"><span class="material-symbols-rounded" aria-hidden="true">add</span>Nuevo ticket</a></div>
+</div>
+
+<ul class="nav nav-pills mb-3" aria-label="Filtro de tickets">
+  {% for clave, texto in filtros.items %}
+  <li class="nav-item"><a class="nav-link{% if filtro == clave %} active{% endif %}" href="{% url 'customer:soporte' %}?filtro={{ clave }}"{% if filtro == clave %} aria-current="page"{% endif %}>{{ texto }}</a></li>
+  {% endfor %}
+</ul>
+
+<div class="card"><div class="card-body">
+  <ul class="list-group list-group-flush">
+    {% for ticket in pagina %}
+    <li class="list-group-item px-0">
+      <a class="fila-ticket" href="{% url 'customer:ticket_detalle' ticket.pk %}">
+        <span class="fila-ticket-texto">
+          <span class="fila-ticket-titulo">{{ ticket.asunto }}</span>
+          <small class="text-body-secondary">{{ ticket.numero }} · {{ ticket.get_categoria_display }}{% if ticket.vehiculo %} · {{ ticket.vehiculo.alias }}{% endif %} · actualizado hace {{ ticket.ultima_actividad_en|timesince }}</small>
+        </span>
+        <span class="fila-ticket-estado">{% include "components/estado_ticket.html" with ticket=ticket %}</span>
+      </a>
+    </li>
+    {% empty %}
+    <li class="list-group-item px-0">{% include "components/estado_vacio.html" with icono="forum" mensaje="No tienes tickets en esta vista." %}</li>
+    {% endfor %}
+  </ul>
+</div></div>
+<div class="mt-3">{% include "components/paginacion.html" %}</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "layouts/panel.html" %}
+{% load static %}
+
+{% block titulo %}{{ ticket.numero }} · {{ nombre_plataforma }}{% endblock %}
+{% block estilos_panel %}<link href="{% static 'css/soporte.css' %}" rel="stylesheet">{% endblock %}
+
+{% block contenido %}
+<a class="volver btn btn-link btn-sm px-0" href="{% url 'customer:soporte' %}"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>Soporte</a>
+<div class="encabezado-pagina">
+  <div class="d-flex align-items-center gap-3 min-w-0">
+    <span class="icono-encabezado"><span class="material-symbols-rounded" aria-hidden="true">forum</span></span>
+    <div class="min-w-0">
+      <h1 class="h3 mb-1">{{ ticket.asunto }}</h1>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="text-body-secondary">{{ ticket.numero }}</span>
+        {% include "components/estado_ticket.html" with ticket=ticket %}
+        <span class="text-body-secondary">{{ ticket.get_categoria_display }}{% if ticket.vehiculo %} · {{ ticket.vehiculo.alias }}{% endif %}{% if ticket.asignado_a %} · Te atiende {{ ticket.asignado_a.nombres }}{% endif %}</span>
+      </div>
+    </div>
+  </div>
+  {% if puede_responder %}
+  <form method="post" action="{% url 'customer:ticket_cerrar' ticket.pk %}">{% csrf_token %}
+    <button class="btn btn-outline-secondary" type="submit"><span class="material-symbols-rounded" aria-hidden="true">task_alt</span>Cerrar ticket</button>
+  </form>
+  {% endif %}
+</div>
+
+<div class="card mb-4"><div class="card-body p-4">
+  {% include "components/conversacion.html" with mensajes=mensajes para_personal=False %}
+</div></div>
+
+{% if puede_responder %}
+<div class="card mb-4"><div class="card-body p-4">
+  <h2 class="titulo-tarjeta"><span class="material-symbols-rounded" aria-hidden="true">reply</span>{% if ticket.estado == "resuelto" %}¿Sigue el problema? Responde para reabrirlo{% else %}Responder{% endif %}</h2>
+  <form method="post" action="{% url 'customer:ticket_responder' ticket.pk %}" novalidate>
+    {% csrf_token %}
+    {% include "components/formulario.html" with form=form_respuesta %}
+    <button class="btn btn-primary" type="submit"><span class="material-symbols-rounded" aria-hidden="true">send</span>Enviar respuesta</button>
+  </form>
+</div></div>
+{% else %}
+<div class="alert alert-secondary d-flex align-items-start gap-2" role="status">
+  <span class="material-symbols-rounded" aria-hidden="true">lock</span>
+  <div>Este ticket está cerrado. Si el problema continúa, <a href="{% url 'customer:ticket_nuevo' %}">abre uno nuevo</a>.</div>
+</div>
+{% endif %}
+
+{% if ticket.calificacion %}
+<div class="card"><div class="card-body p-4">
+  <h2 class="titulo-tarjeta"><span class="material-symbols-rounded" aria-hidden="true">star</span>Tu calificación</h2>
+  <p class="mb-1"><strong>{{ ticket.calificacion }} de 5</strong></p>
+  {% if ticket.comentario_calificacion %}<p class="mb-0 text-body-secondary">{{ ticket.comentario_calificacion }}</p>{% endif %}
+</div></div>
+{% elif ticket.se_puede_calificar %}
+<div class="card"><div class="card-body p-4">
+  <h2 class="titulo-tarjeta"><span class="material-symbols-rounded" aria-hidden="true">star</span>¿Qué tal fue la atención?</h2>
+  <form method="post" action="{% url 'customer:ticket_calificar' ticket.pk %}" novalidate>
+    {% csrf_token %}
+    {% if form_calificar.errors %}<div class="alert alert-danger" role="alert">Elige una calificación del 1 al 5.</div>{% endif %}
+    <fieldset class="mb-3">
+      <legend class="form-label fs-6">Calificación <span class="text-body-secondary">(1 = mala, 5 = excelente)</span></legend>
+      <div class="estrellas">
+        {% for n in "12345" %}
+        <input class="btn-check" type="radio" name="puntos" id="puntos-{{ n }}" value="{{ n }}" required>
+        <label class="btn btn-outline-primary" for="puntos-{{ n }}">{{ n }}</label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    {% include "components/campo.html" with campo=form_calificar.comentario %}
+    <button class="btn btn-primary" type="submit"><span class="material-symbols-rounded" aria-hidden="true">send</span>Enviar calificación</button>
+  </form>
+</div></div>
+{% endif %}
+{% endblock %}

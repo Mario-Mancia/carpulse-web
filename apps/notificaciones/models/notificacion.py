@@ -25,6 +25,7 @@ class TipoNotificacion(models.TextChoices):
     RECORDATORIO = "recordatorio", "Recordatorio de mantenimiento"
     DISPOSITIVO = "dispositivo", "Dispositivo"
     SISTEMA = "sistema", "Plataforma"
+    TICKET = "ticket", "Soporte"
 
 
 ICONOS = {
@@ -32,6 +33,7 @@ ICONOS = {
     TipoNotificacion.RECORDATORIO: "build",
     TipoNotificacion.DISPOSITIVO: "memory",
     TipoNotificacion.SISTEMA: "campaign",
+    TipoNotificacion.TICKET: "support_agent",
 }
 
 

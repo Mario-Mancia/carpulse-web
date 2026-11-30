@@ -1,0 +1,58 @@
+{% extends "layouts/panel.html" %}
+{% load ui static %}
+
+{% block titulo %}Soporte · {{ nombre_plataforma }}{% endblock %}
+{% block estilos_panel %}<link href="{% static 'css/soporte.css' %}" rel="stylesheet">{% endblock %}
+
+{% block contenido %}
+<a class="volver btn btn-link btn-sm px-0" href="{% url 'gestion:panel' %}"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>Volver a gestión</a>
+<div class="encabezado-pagina">
+  <div class="d-flex align-items-center gap-3 min-w-0">
+    <span class="icono-encabezado"><span class="material-symbols-rounded" aria-hidden="true">support_agent</span></span>
+    <div class="min-w-0">
+      <h1 class="h3 mb-0">Soporte</h1>
+      <p class="text-body-secondary mb-0">Tickets de los clientes.</p>
+    </div>
+  </div>
+  <div><a class="btn btn-tonal" href="{% url 'gestion:retroalimentacion' %}"><span class="material-symbols-rounded" aria-hidden="true">sentiment_satisfied</span>Retroalimentación</a></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">{% include "components/kpi.html" with etiqueta="Sin responsable" valor=resumen.sin_asignar icono="inbox" tono="ok" aviso_si=resumen.sin_asignar %}</div>
+  <div class="col-6 col-md-3">{% include "components/kpi.html" with etiqueta="Abiertos" valor=resumen.abiertos icono="support_agent" %}</div>
+  <div class="col-6 col-md-3">{% include "components/kpi.html" with etiqueta="En proceso" valor=resumen.en_proceso icono="pending_actions" %}</div>
+  <div class="col-6 col-md-3">{% include "components/kpi.html" with etiqueta="Resueltos" valor=resumen.resueltos icono="task_alt" %}</div>
+</div>
+
+<form method="get" class="card card-body mb-3">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-4"><label class="form-label" for="{{ filtro.q.id_for_label }}">Buscar</label>{{ filtro.q }}</div>
+    <div class="col-6 col-md-2"><label class="form-label" for="{{ filtro.estado.id_for_label }}">Estado</label>{{ filtro.estado }}</div>
+    <div class="col-6 col-md-2"><label class="form-label" for="{{ filtro.prioridad.id_for_label }}">Prioridad</label>{{ filtro.prioridad }}</div>
+    <div class="col-6 col-md-2"><label class="form-label" for="{{ filtro.asignacion.id_for_label }}">Responsable</label>{{ filtro.asignacion }}</div>
+    <div class="col-6 col-md-2 d-grid"><button class="btn btn-primary" type="submit"><span class="material-symbols-rounded" aria-hidden="true">filter_list</span>Filtrar</button></div>
+  </div>
+</form>
+
+<div class="table-responsive">
+  <table class="table table-hover align-middle mb-0 tabla-acciones">
+    <thead><tr><th>Ticket</th><th>Cliente</th><th>Estado</th><th>Prioridad</th><th>Responsable</th><th>Actividad</th><th></th></tr></thead>
+    <tbody>
+    {% for ticket in pagina %}
+      <tr>
+        <td><div class="fw-medium">{{ ticket.asunto }}</div><div class="small text-body-secondary">{{ ticket.numero }} · {{ ticket.get_categoria_display }}</div></td>
+        <td><div>{{ ticket.cliente.nombre_visible }}</div><div class="small text-body-secondary">{{ ticket.cliente.correo }}</div></td>
+        <td>{% include "components/estado_ticket.html" with ticket=ticket %}</td>
+        <td>{% include "components/prioridad_ticket.html" with ticket=ticket %}</td>
+        <td>{% if ticket.asignado_a %}{{ ticket.asignado_a.nombre_completo }}{% else %}<span class="text-body-secondary">Sin responsable</span>{% endif %}</td>
+        <td>hace {{ ticket.ultima_actividad_en|timesince }}</td>
+        <td><a class="btn btn-sm btn-outline-primary" href="{% url 'gestion:ticket_detalle' ticket.pk %}"><span class="material-symbols-rounded" aria-hidden="true">visibility</span>Abrir</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7" class="celda-vacia">{% include "components/estado_vacio.html" with icono="inbox" mensaje="No hay tickets con ese filtro." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="mt-3">{% include "components/paginacion.html" %}</div>
+{% endblock %}

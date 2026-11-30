@@ -1,0 +1,15 @@
+<ol class="conversacion" aria-label="Conversación del ticket">
+  {% for m in mensajes %}
+    {% if m.tipo == "evento" %}
+    <li class="mensaje-evento{% if m.interno %} interno{% endif %}"><span class="material-symbols-rounded" aria-hidden="true">{% if m.interno %}lock{% else %}sync_alt{% endif %}</span><span>{{ m.texto }}</span><time datetime="{{ m.creado_en|date:'c' }}">{{ m.creado_en|date:"d/m/Y H:i" }}</time></li>
+    {% else %}
+    <li class="mensaje {% if m.tipo == 'cliente' %}del-cliente{% elif m.tipo == 'nota' %}nota-interna{% else %}del-equipo{% endif %}">
+      <div class="mensaje-cabecera">
+        <strong>{% if m.tipo == "cliente" %}{% if para_personal %}{{ m.autor.nombres|default:"Cliente" }} (cliente){% else %}Tú{% endif %}{% elif m.tipo == "nota" %}Nota interna · {{ m.autor.nombres|default:"Equipo" }}{% else %}{{ m.autor.nombres|default:"Equipo" }} · Soporte{% endif %}</strong>
+        <time datetime="{{ m.creado_en|date:'c' }}">{{ m.creado_en|date:"d/m/Y H:i" }}</time>
+      </div>
+      <div class="mensaje-texto">{{ m.texto|linebreaksbr }}</div>
+    </li>
+    {% endif %}
+  {% endfor %}
+</ol>

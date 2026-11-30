@@ -1,0 +1,67 @@
+{% extends "layouts/panel.html" %}
+{% load static %}
+
+{% block titulo %}Retroalimentación · {{ nombre_plataforma }}{% endblock %}
+{% block estilos_panel %}<link href="{% static 'css/soporte.css' %}" rel="stylesheet">{% endblock %}
+
+{% block contenido %}
+<a class="volver btn btn-link btn-sm px-0" href="{% url 'gestion:tickets' %}"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>Tickets</a>
+<div class="encabezado-pagina">
+  <div class="d-flex align-items-center gap-3 min-w-0">
+    <span class="icono-encabezado"><span class="material-symbols-rounded" aria-hidden="true">sentiment_satisfied</span></span>
+    <div class="min-w-0">
+      <h1 class="h3 mb-0">Retroalimentación</h1>
+      <p class="text-body-secondary mb-0">Cómo calificaron los clientes la atención recibida.</p>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">{% include "components/kpi.html" with etiqueta="Promedio (de 5)" valor=resumen.promedio_texto icono="star" %}</div>
+  <div class="col-6 col-md-3">{% include "components/kpi.html" with etiqueta="Calificaciones" valor=resumen.total icono="rate_review" %}</div>
+  <div class="col-6 col-md-3">{% include "components/kpi.html" with etiqueta="Satisfechos (4 y 5)" valor=resumen.satisfechos_texto icono="thumb_up" %}</div>
+  <div class="col-6 col-md-3">{% include "components/kpi.html" with etiqueta="Sin calificar" valor=resumen.sin_calificar icono="pending" %}</div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card h-100"><div class="card-body p-4">
+      <h2 class="titulo-tarjeta"><span class="material-symbols-rounded" aria-hidden="true">bar_chart</span>Distribución</h2>
+      {% if resumen.total %}
+      <ul class="distribucion list-unstyled mb-0">
+        {% for fila in resumen.distribucion %}
+        <li>
+          <span class="distribucion-etiqueta">{{ fila.puntos }}</span>
+          <span class="distribucion-barra" role="img" aria-label="{{ fila.puntos }} puntos: {{ fila.cantidad }} ({{ fila.porcentaje }}%)"><span style="width: {{ fila.porcentaje }}%"></span></span>
+          <span class="distribucion-valor">{{ fila.cantidad }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      {% include "components/estado_vacio.html" with icono="sentiment_neutral" mensaje="Todavía no hay calificaciones." %}
+      {% endif %}
+    </div></div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card h-100"><div class="card-body p-4">
+      <h2 class="titulo-tarjeta"><span class="material-symbols-rounded" aria-hidden="true">forum</span>Comentarios recientes</h2>
+      <ul class="list-group list-group-flush">
+        {% for t in pagina %}
+        <li class="list-group-item px-0">
+          <div class="d-flex justify-content-between gap-3">
+            <div class="min-w-0">
+              <div><strong>{{ t.calificacion }} de 5</strong> · <a href="{% url 'gestion:ticket_detalle' t.pk %}">{{ t.numero }} {{ t.asunto }}</a></div>
+              {% if t.comentario_calificacion %}<div class="text-body-secondary">{{ t.comentario_calificacion }}</div>{% endif %}
+              <small class="text-body-secondary">{{ t.cliente.nombre_visible }}{% if t.asignado_a %} · atendió {{ t.asignado_a.nombres }}{% endif %} · {{ t.calificado_en|date:"d/m/Y" }}</small>
+            </div>
+          </div>
+        </li>
+        {% empty %}
+        <li class="list-group-item px-0">{% include "components/estado_vacio.html" with icono="rate_review" mensaje="Aún no hay comentarios." %}</li>
+        {% endfor %}
+      </ul>
+      <div class="mt-3">{% include "components/paginacion.html" %}</div>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

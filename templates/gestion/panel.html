@@ -28,11 +28,20 @@
   <div class="col-12 col-md-4">{% include "components/kpi.html" with etiqueta="Críticas (24 h)" valor=actividad.criticas_24h icono="error" tono="ok" peligro_si=actividad.criticas_24h %}</div>
 </div>
 
+<h2 class="etiqueta-seccion">Soporte</h2>
+<div class="row g-3 mb-4 rejilla-animada">
+  <div class="col-6 col-md-3">{% include "components/kpi.html" with etiqueta="Sin responsable" valor=tickets.sin_asignar icono="inbox" tono="ok" aviso_si=tickets.sin_asignar %}</div>
+  <div class="col-6 col-md-3">{% include "components/kpi.html" with etiqueta="Abiertos" valor=tickets.abiertos icono="support_agent" %}</div>
+  <div class="col-6 col-md-3">{% include "components/kpi.html" with etiqueta="En proceso" valor=tickets.en_proceso icono="pending_actions" %}</div>
+  <div class="col-6 col-md-3">{% include "components/kpi.html" with etiqueta="Esperando al cliente" valor=tickets.esperando icono="hourglass_top" %}</div>
+</div>
+
 <h2 class="etiqueta-seccion">Accesos</h2>
 <div class="row g-3 rejilla-animada">
   <div class="col-md-6 col-xl-4"><a class="card tarjeta-acceso h-100" href="{% url 'gestion:dispositivos' %}"><span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">memory</span></span><span><strong>Dispositivos</strong><small>Estado, bloqueo y actividad de cada tarjeta.</small></span></a></div>
   <div class="col-md-6 col-xl-4"><a class="card tarjeta-acceso h-100" href="{% url 'gestion:clientes' %}"><span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">groups</span></span><span><strong>Clientes</strong><small>Cuentas, vehículos y suspensiones.</small></span></a></div>
   <div class="col-md-6 col-xl-4"><a class="card tarjeta-acceso h-100" href="{% url 'gestion:metricas' %}"><span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">monitoring</span></span><span><strong>Métricas</strong><small>Alertas, sincronizaciones y altas por periodo.</small></span></a></div>
+  <div class="col-md-6 col-xl-4"><a class="card tarjeta-acceso h-100" href="{% url 'gestion:tickets' %}"><span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">support_agent</span></span><span><strong>Soporte</strong><small>Tickets de los clientes y su retroalimentación.</small></span></a></div>
   {% if es_administrador %}
   <div class="col-md-6 col-xl-4"><a class="card tarjeta-acceso h-100" href="{% url 'gestion:lotes' %}"><span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">inventory_2</span></span><span><strong>Lotes de tarjetas</strong><small>Genera tarjetas con su serial y su código.</small></span></a></div>
   <div class="col-md-6 col-xl-4"><a class="card tarjeta-acceso h-100" href="{% url 'gestion:empleados' %}"><span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">badge</span></span><span><strong>Empleados</strong><small>Operadores y administradores.</small></span></a></div>

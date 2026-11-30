@@ -1,0 +1,19 @@
+{% extends "layouts/formulario.html" %}
+
+{% block titulo %}Nuevo ticket · {{ nombre_plataforma }}{% endblock %}
+{% block url_volver %}{% url 'customer:soporte' %}{% endblock %}
+{% block texto_volver %}Soporte{% endblock %}
+{% block icono %}forum{% endblock %}
+{% block titulo_pagina %}Nuevo ticket{% endblock %}
+{% block subtitulo %}<p class="text-body-secondary mb-0">Te respondemos aquí y te avisamos con una notificación.</p>{% endblock %}
+
+{% block cuerpo_formulario %}
+<div class="card"><div class="card-body p-4">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "components/formulario.html" with form=form %}
+    {% url 'customer:soporte' as volver_url %}
+    {% include "components/acciones_formulario.html" with texto="Enviar ticket" icono="send" volver=volver_url %}
+  </form>
+</div></div>
+{% endblock %}

@@ -3,6 +3,7 @@
 {% activo "gestion:panel" as a %}<li class="nav-item"><a class="nav-link {{ a }}" href="{% url 'gestion:panel' %}"{% if a %} aria-current="page"{% endif %}><span class="material-symbols-rounded" aria-hidden="true">space_dashboard</span>Panel</a></li>
 {% activo "gestion:dispositivos" "gestion:dispositivo_*" as a %}<li class="nav-item"><a class="nav-link {{ a }}" href="{% url 'gestion:dispositivos' %}"{% if a %} aria-current="page"{% endif %}><span class="material-symbols-rounded" aria-hidden="true">memory</span>Dispositivos</a></li>
 {% activo "gestion:clientes" "gestion:cliente_*" as a %}<li class="nav-item"><a class="nav-link {{ a }}" href="{% url 'gestion:clientes' %}"{% if a %} aria-current="page"{% endif %}><span class="material-symbols-rounded" aria-hidden="true">groups</span>Clientes</a></li>
+{% activo "gestion:tickets" "gestion:ticket_*" "gestion:retroalimentacion" as a %}<li class="nav-item"><a class="nav-link {{ a }}" href="{% url 'gestion:tickets' %}"{% if a %} aria-current="page"{% endif %}><span class="material-symbols-rounded" aria-hidden="true">support_agent</span>Soporte</a></li>
 {% activo "gestion:metricas" as a %}<li class="nav-item"><a class="nav-link {{ a }}" href="{% url 'gestion:metricas' %}"{% if a %} aria-current="page"{% endif %}><span class="material-symbols-rounded" aria-hidden="true">monitoring</span>Métricas</a></li>
 {% if es_admin %}
 {% activo "gestion:empleado*" "gestion:lotes" "gestion:auditoria" "gestion:configuracion" as grupo %}

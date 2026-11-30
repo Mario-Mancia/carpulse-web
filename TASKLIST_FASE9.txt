@@ -1,0 +1,98 @@
+TASKLIST_FASE9.txt — CarPulse · Fase 9 (tickets de soporte y retroalimentación)
+=========================================================================
+El script solo creó y editó archivos (no ejecutó Python ni Django).
+Esta fase SÍ agrega tablas nuevas (tickets y sus mensajes) y cambia una opción de Notificaciones:
+hay que crear y aplicar migraciones.
+
+Qué trae esta fase
+------------------
+  1. CLIENTE — menú "Soporte" (/cliente/soporte/):
+       - lista de sus tickets (Sin cerrar / Cerrados / Todos) y botón "Nuevo ticket";
+       - abrir un ticket: categoría, vehículo (opcional), asunto y mensaje; máximo 5 sin resolver a la vez;
+       - conversación con el equipo, responder, cerrar el ticket y reabrir uno resuelto respondiendo;
+       - calificar la atención de 1 a 5 (una sola vez) con un comentario opcional;
+       - ve solo sus tickets y nunca las notas internas del equipo.
+  2. GESTIÓN — menú "Soporte" (/gestion/tickets/) para operadores y administradores:
+       - lista con indicadores y filtros (buscar por asunto, correo, nombre o número T-00012; estado, prioridad,
+         categoría y responsable: mis tickets / sin responsable);
+       - detalle con la conversación, responder al cliente o guardar una NOTA INTERNA, cambiar estado y prioridad,
+         y "Tomar ticket" / "Soltar ticket". El administrador además puede asignarlo a cualquier persona del equipo;
+       - toda acción queda en la línea de tiempo del ticket (quién cambió qué y cuándo);
+       - "Retroalimentación" (/gestion/retroalimentacion/): promedio, porcentaje de satisfechos (4 y 5),
+         distribución de calificaciones y comentarios de los clientes;
+       - el panel de gestión muestra los tickets sin responsable, abiertos, en proceso y esperando al cliente.
+  3. NOTIFICACIONES (usa la campana de la Fase 8):
+       - ticket nuevo -> todo el equipo activo;
+       - respuesta del cliente -> quien atiende el ticket (o todo el equipo si nadie lo tiene);
+       - respuesta del equipo -> el cliente (y por correo si tiene activado "Recibir avisos por correo");
+       - ticket resuelto o cerrado por el equipo -> el cliente (con invitación a calificar);
+       - ticket asignado por un administrador -> la persona asignada.
+  4. Un ticket RESUELTO que el cliente no responde en 7 días se cierra solo (lo hace el comando
+     procesar_notificaciones, el mismo que ya programaste cada 15 minutos).
+  5. Cambia 2 cosas existentes: el tipo de notificación "Soporte" (migración de notificaciones) y el comando
+     procesar_notificaciones (ahora también cierra tickets; usa --sin-tickets para omitirlo).
+
+[ ] 1. Activa tu entorno virtual (como siempre).
+
+[ ] 2. Crea y aplica las migraciones
+        python manage.py makemigrations tickets notificaciones
+        python manage.py migrate
+    Debe crear tickets/0001_initial (Ticket y MensajeTicket) y notificaciones/0002 (cambia las opciones de tipo).
+
+[ ] 3. Verifica que no queden migraciones pendientes (debe decir "No changes detected")
+        python manage.py makemigrations --check --dry-run
+
+[ ] 4. Pruebas. Como ya decidiste correr la suite completa al final, por ahora puedes correr solo las de esta fase
+    (son 68 pruebas nuevas; la suite completa suma 715):
+        python manage.py test apps.tickets apps.notificaciones --settings=config.settings.test
+    Si alguna falla, pégame la salida completa.
+
+[ ] 5. Levanta el servidor
+        python manage.py runserver
+
+[ ] 6. Entra como CLIENTE
+    a) En el menú aparece "Soporte". La lista dice "No tienes tickets en esta vista.".
+    b) "Nuevo ticket": elige categoría, un vehículo (opcional), asunto y mensaje. Al enviar te lleva al ticket y
+       aparece tu mensaje en la conversación.
+    c) Prueba errores: asunto de menos de 5 letras o mensaje de menos de 10 -> el formulario lo marca.
+    d) Abre 5 tickets sin resolver y trata de abrir un sexto: te dice que cierres o esperes respuesta.
+
+[ ] 7. Entra como OPERADOR (otro navegador o ventana privada)
+    a) La campana avisa "Ticket nuevo T-0000X". El menú "Soporte" lista el ticket y el panel de gestión muestra
+       "Sin responsable".
+    b) Abre el ticket: ves los datos del cliente, la conversación y el formulario.
+       - "Guardar nota interna": aparece en amarillo con candado (el cliente NO debe verla).
+       - "Tomar ticket": queda como responsable.
+       - Responde con "Enviar al cliente": el estado pasa a "Esperando respuesta".
+       - Cambia la prioridad a Alta y el estado a "Resuelto".
+    c) Como operador no puedes asignar el ticket a otra persona (el sistema lo rechaza).
+
+[ ] 8. Vuelve al CLIENTE
+    a) La campana avisa "Respondimos tu ticket" y "Tu ticket ... fue resuelto". Entra al ticket: ves la respuesta,
+       NO ves la nota interna ni los cambios de prioridad/responsable.
+    b) Aparece "¿Qué tal fue la atención?": califica con un número y comentario. Después muestra "Tu calificación".
+    c) Responde a un ticket resuelto: se reabre. Cierra otro con "Cerrar ticket": ya no deja responder.
+
+[ ] 9. Entra como ADMINISTRADOR
+    a) En un ticket ves la lista desplegable "Asignar a": asígnalo al operador. El operador recibe el aviso
+       "Te asignaron el ticket ...".
+    b) "Soporte" -> "Retroalimentación": muestra el promedio, la distribución y el comentario del cliente.
+
+[ ] 10. Autocierre (opcional)
+    Con un ticket resuelto hace más de 7 días, correr
+        python manage.py procesar_notificaciones
+    imprime "Tickets cerrados automáticamente: N". Para probarlo rápido, en el admin de Django cambia la fecha
+    "resuelto_en" de un ticket resuelto a hace 8 días y ejecuta el comando.
+
+Notas
+-----
+- El cliente solo ve el nombre de pila de quien lo atiende. Las notas internas y los cambios de prioridad o
+  responsable son visibles solo para el equipo.
+- Un cliente puede enviar hasta 20 mensajes por hora en tickets (freno contra abuso).
+- El operador sigue sin ver el historial de alertas del cliente: la ficha del ticket solo muestra sus datos de
+  contacto y el alias del vehículo.
+- Los adjuntos (fotos, capturas) no están en esta fase; se pueden agregar después si los necesitas.
+- El formulario público de "Contacto" no cambió: sigue enviando un correo para quienes todavía no tienen cuenta.
+- Los respaldos de lo que el script reemplazó están en .respaldo/AAAAMMDD-HHMMSS/.
+- Para regenerar esta fase: ./generar-fase9.sh -f
+- Siguiente: Fase 10 (API móvil + inicio de sesión con Google).
