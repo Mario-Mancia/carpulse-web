@@ -1,0 +1,5 @@
+<div class="btn-group selector-periodo" role="group" aria-label="Periodo">
+  {% for valor, texto in periodos %}
+    <a class="btn btn-sm {% if valor == dias %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?dias={{ valor }}"{% if valor == dias %} aria-current="true"{% endif %}>{{ texto }}</a>
+  {% endfor %}
+</div>

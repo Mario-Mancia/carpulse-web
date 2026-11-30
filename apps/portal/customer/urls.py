@@ -1,6 +1,6 @@
 from django.urls import path
 
-from apps.portal.customer import control, views
+from apps.portal.customer import control, metricas, views
 
 app_name = "customer"
 
@@ -11,6 +11,7 @@ urlpatterns = [
     path("vehiculos/<int:pk>/", views.VehiculoDetalleView.as_view(), name="vehiculo_detalle"),
     path("vehiculos/<int:pk>/editar/", views.VehiculoEditarView.as_view(), name="vehiculo_editar"),
     path("vehiculos/<int:pk>/alertas/", views.VehiculoAlertasView.as_view(), name="vehiculo_alertas"),
+    path("vehiculos/<int:pk>/metricas/", metricas.MetricasView.as_view(), name="metricas"),
     # Control del vehículo (Fase 5)
     path("vehiculos/<int:pk>/control/", control.ControlView.as_view(), name="control"),
     path("vehiculos/<int:pk>/control/servicios/", control.MantenimientosView.as_view(), name="mantenimientos"),

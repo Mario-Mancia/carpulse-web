@@ -1,0 +1,51 @@
+{% extends "layouts/panel.html" %}
+{% load static %}
+
+{% block titulo %}Métricas · {{ nombre_plataforma }}{% endblock %}
+{% block estilos_panel %}<link href="{% static 'css/graficas.css' %}" rel="stylesheet">{% endblock %}
+
+{% block contenido %}
+<a class="volver btn btn-link btn-sm px-0" href="{% url 'gestion:panel' %}"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>Volver a gestión</a>
+<div class="encabezado-pagina">
+  <div class="d-flex align-items-center gap-3 min-w-0">
+    <span class="icono-encabezado"><span class="material-symbols-rounded" aria-hidden="true">monitoring</span></span>
+    <div class="min-w-0">
+      <h1 class="h3 mb-0">Métricas de la plataforma</h1>
+      <p class="text-body-secondary mb-0">Del {{ desde|date:"d/m/Y" }} al {{ hasta|date:"d/m/Y" }}. Solo cifras agrupadas.</p>
+    </div>
+  </div>
+  {% include "components/selector_periodo.html" %}
+</div>
+
+<div class="row g-3 mb-4 rejilla-animada">
+  <div class="col-6 col-lg-3">{% include "components/kpi.html" with etiqueta="Clientes nuevos" valor=kpi.clientes_nuevos icono="person_add" %}</div>
+  <div class="col-6 col-lg-3">{% include "components/kpi.html" with etiqueta="Dispositivos vinculados" valor=kpi.vinculaciones icono="link" %}</div>
+  <div class="col-6 col-lg-3">{% include "components/kpi.html" with etiqueta="Sincronizaciones" valor=kpi.sincronizaciones icono="sync" %}</div>
+  <div class="col-6 col-lg-3">{% include "components/kpi.html" with etiqueta="Alertas críticas" valor=kpi.criticas icono="error" tono="ok" peligro_si=kpi.criticas %}</div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12">{% include "components/grafica.html" with g=graficas.alertas vacio="No llegaron alertas en este periodo." %}</div>
+  <div class="col-lg-6">{% include "components/grafica.html" with g=graficas.sincronizaciones vacio="No hubo sincronizaciones en este periodo." %}</div>
+  <div class="col-lg-6">{% include "components/grafica.html" with g=graficas.altas vacio="No hubo altas en este periodo." %}</div>
+  <div class="col-lg-6">{% include "components/grafica.html" with g=graficas.tipos vacio="No llegaron alertas en este periodo." %}</div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="titulo-tarjeta mb-1"><span class="material-symbols-rounded" aria-hidden="true">memory</span>Dispositivos por estado</h2>
+      <p class="small text-body-secondary mb-3">Cómo se reparten las {{ total_dispositivos }} tarjetas que existen hoy.</p>
+      {% if total_dispositivos %}
+        <div class="barra-segmentada" role="img" aria-label="Reparto de dispositivos por estado">
+          {% for p in partes %}{% if p.valor %}<span class="parte tono-{{ p.tono }}" style="width: {{ p.ancho }}%" title="{{ p.nombre }}: {{ p.valor }} ({{ p.ancho }}%)">{% if p.pct >= 14 %}{{ p.ancho }}%{% endif %}</span>{% endif %}{% endfor %}
+        </div>
+        <ul class="lista-partes">
+          {% for p in partes %}<li><span class="leyenda-muestra tono-{{ p.tono }}"></span><span class="nombre">{{ p.nombre }}</span><strong>{{ p.valor }}</strong></li>{% endfor %}
+        </ul>
+      {% else %}
+        {% include "components/estado_vacio.html" with icono="memory" mensaje="Aún no hay dispositivos." %}
+      {% endif %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts_panel %}<script src="{% static 'js/graficas.js' %}" defer></script>{% endblock %}

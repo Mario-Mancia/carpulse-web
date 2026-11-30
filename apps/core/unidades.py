@@ -70,6 +70,16 @@ def texto_consumo(km, litros, unidad_distancia, unidad_volumen):
     return f"{distancia / volumen:.1f} {sigla_distancia(unidad_distancia)}/{sigla_volumen(unidad_volumen)}"
 
 
+def rendimiento_valor(km, litros, unidad_distancia, unidad_volumen):
+    """Rendimiento como número (distancia por unidad de volumen, en las unidades del cliente); None si no se puede."""
+    km, litros = _dec(km), _dec(litros)
+    if litros <= 0:
+        return None
+    distancia = km / KM_POR_MILLA if unidad_distancia == "MI" else km
+    volumen = litros / LITROS_POR_GALON if unidad_volumen == "GAL" else litros
+    return float(distancia / volumen)
+
+
 def texto_costo(valor):
     if valor is None:
         return "—"

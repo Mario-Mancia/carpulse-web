@@ -1,0 +1,26 @@
+<div class="card h-100 tarjeta-grafica"><div class="card-body">
+  <h2 class="titulo-tarjeta mb-1"><span class="material-symbols-rounded" aria-hidden="true">{{ g.icono }}</span>{{ g.titulo }}</h2>
+  {% if g.subtitulo %}<p class="small text-body-secondary mb-3">{{ g.subtitulo }}</p>{% endif %}
+  {% if g.vacia %}
+    {% include "components/estado_vacio.html" with icono="query_stats" mensaje=vacio|default:"Todavía no hay datos en este periodo." %}
+  {% else %}
+    {% if g.series|length > 1 %}
+      <div class="leyenda">{% for s in g.series %}<span class="item"><span class="leyenda-muestra tono-{{ s.tono }}"></span>{{ s.nombre }}</span>{% endfor %}</div>
+    {% endif %}
+    <div class="grafica" data-grafica="{{ g.id_datos }}" role="img" aria-label="{{ g.descripcion }}"></div>
+    {{ g.datos|json_script:g.id_datos }}
+    <details class="tabla-grafica mt-3">
+      <summary class="small">Ver los datos en una tabla</summary>
+      <div class="table-responsive mt-2">
+        <table class="table table-sm mb-0">
+          <thead><tr>{% for cabecera in g.tabla.cabeceras %}<th scope="col"{% if not forloop.first %} class="text-end"{% endif %}>{{ cabecera }}</th>{% endfor %}</tr></thead>
+          <tbody>
+          {% for fila in g.tabla.filas %}
+            <tr>{% for celda in fila %}{% if forloop.first %}<th scope="row" class="fw-normal">{{ celda }}</th>{% else %}<td class="text-end">{{ celda }}</td>{% endif %}{% endfor %}</tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  {% endif %}
+</div></div>

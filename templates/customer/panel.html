@@ -48,6 +48,7 @@
         <div class="d-flex gap-2 mt-auto">
           <a class="btn btn-primary btn-sm flex-grow-1" href="{% url 'customer:vehiculo_detalle' v.pk %}">Ver detalle</a>
           <a class="btn btn-outline-secondary btn-sm" href="{% url 'customer:control' v.pk %}" title="Control y mantenimiento"><span class="material-symbols-rounded" aria-hidden="true">build</span>Control</a>
+          <a class="btn btn-outline-secondary btn-sm" href="{% url 'customer:metricas' v.pk %}" title="Métricas del vehículo"><span class="material-symbols-rounded" aria-hidden="true">monitoring</span>Métricas</a>
         </div>
       </div>
     </article>
