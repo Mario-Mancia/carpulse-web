@@ -3,42 +3,75 @@
 {% block titulo %}Mi panel · {{ nombre_plataforma }}{% endblock %}
 
 {% block contenido %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="h3 mb-0">Hola, {{ cliente.nombres }}</h1>
-  <a class="btn btn-outline-primary btn-sm" href="{% url 'customer:ajustes' %}">Ajustes</a>
+<div class="encabezado-pagina">
+  <div class="d-flex align-items-center gap-3 min-w-0">
+    <span class="icono-encabezado"><span class="material-symbols-rounded" aria-hidden="true">directions_car</span></span>
+    <div class="min-w-0">
+      <h1 class="h3 mb-0">Hola, {{ cliente.nombres }}</h1>
+      <p class="text-body-secondary mb-0">Así están tus vehículos.</p>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'customer:ajustes' %}"><span class="material-symbols-rounded" aria-hidden="true">settings</span>Ajustes</a>
+    {% if puede_agregar %}<a class="btn btn-primary btn-sm" href="{% url 'customer:agregar_dispositivo' %}"><span class="material-symbols-rounded" aria-hidden="true">add_card</span>Agregar tarjeta</a>{% endif %}
+  </div>
 </div>
 
-<div class="d-flex justify-content-between align-items-center mb-2">
-  <h2 class="h5 mb-0">Mis vehículos <span class="text-body-secondary small">({{ vehiculos|length }} de {{ maximo }})</span></h2>
-  {% if puede_agregar %}<a class="btn btn-primary btn-sm" href="{% url 'customer:agregar_dispositivo' %}">Agregar tarjeta</a>{% endif %}
-</div>
+<h2 class="h5 mb-3">Mis vehículos <span class="text-body-secondary small">({{ vehiculos|length }} de {{ maximo }})</span></h2>
 
-<div class="row g-3">
+{% if vehiculos %}
+<div class="row g-3 rejilla-animada">
   {% for v in vehiculos %}
-    <div class="col-md-6 col-lg-4">
-      <div class="card h-100"><div class="card-body d-flex flex-column">
-        <div class="d-flex justify-content-between align-items-start gap-2">
-          <h3 class="h6 mb-0">{{ v.alias }}</h3>
+  <div class="col-md-6 col-xl-4">
+    <article class="card h-100 vehiculo-tarjeta {% if v.conteo.criticas %}estado-critico{% elif v.conteo.advertencias %}estado-aviso{% else %}estado-ok{% endif %}">
+      <div class="card-body d-flex flex-column">
+        <div class="d-flex align-items-start gap-3">
+          <span class="icono-burbuja vehiculo-icono"><span class="material-symbols-rounded" aria-hidden="true">directions_car</span></span>
+          <div class="min-w-0 flex-grow-1">
+            <h3 class="h6 mb-0 text-truncate">{{ v.alias }}</h3>
+            <div class="small text-body-secondary text-truncate">{{ v.descripcion|default:"Sin marca ni modelo" }}</div>
+          </div>
           {% include "components/estado_dispositivo.html" with d=v.dispositivo %}
         </div>
-        <div class="small text-body-secondary">{{ v.descripcion|default:"Sin marca ni modelo" }}</div>
-        <dl class="row small mb-3 mt-3">
-          <dt class="col-6">Tarjeta</dt><dd class="col-6"><code>{{ v.dispositivo.serial }}</code></dd>
-          <dt class="col-6">Vinculado</dt><dd class="col-6">{{ v.dispositivo.vinculado_en|date:"d/m/Y" }}</dd>
-          <dt class="col-6">Última sincronización</dt>
-          <dd class="col-6">{% if v.dispositivo.ultima_sincronizacion %}{{ v.dispositivo.ultima_sincronizacion|date:"d/m/Y H:i" }}{% else %}Aún no{% endif %}</dd>
-          <dt class="col-6">Alertas (7 días)</dt>
-          <dd class="col-6">
+        <dl class="lista-datos small my-3">
+          <dt>Tarjeta</dt><dd><code>{{ v.dispositivo.serial }}</code></dd>
+          <dt>Vinculado</dt><dd>{{ v.dispositivo.vinculado_en|date:"d/m/Y" }}</dd>
+          <dt>Última sincronización</dt>
+          <dd>{% if v.dispositivo.ultima_sincronizacion %}{{ v.dispositivo.ultima_sincronizacion|date:"d/m/Y H:i" }}{% else %}Aún no{% endif %}</dd>
+          <dt>Alertas (7 días)</dt>
+          <dd>
             {% if v.conteo.criticas %}<span class="badge text-bg-danger">{{ v.conteo.criticas }} críticas</span>{% endif %}
             {% if v.conteo.advertencias %}<span class="badge text-bg-warning">{{ v.conteo.advertencias }} advertencias</span>{% endif %}
             {% if not v.conteo.criticas and not v.conteo.advertencias %}Ninguna{% endif %}
           </dd>
         </dl>
-        <a class="btn btn-outline-primary btn-sm mt-auto" href="{% url 'customer:vehiculo_detalle' v.pk %}">Ver detalle</a>
-      </div></div>
-    </div>
-  {% empty %}
-    <div class="col-12"><div class="alert alert-info mb-0">Todavía no tienes dispositivos vinculados.</div></div>
+        <div class="d-flex gap-2 mt-auto">
+          <a class="btn btn-primary btn-sm flex-grow-1" href="{% url 'customer:vehiculo_detalle' v.pk %}">Ver detalle</a>
+          <a class="btn btn-outline-secondary btn-sm" href="{% url 'customer:control' v.pk %}" title="Control y mantenimiento"><span class="material-symbols-rounded" aria-hidden="true">build</span>Control</a>
+        </div>
+      </div>
+    </article>
+  </div>
   {% endfor %}
+  {% if puede_agregar %}
+  <div class="col-md-6 col-xl-4">
+    <a class="card h-100 tarjeta-agregar" href="{% url 'customer:agregar_dispositivo' %}">
+      <div class="card-body d-flex flex-column align-items-center justify-content-center gap-2">
+        <span class="material-symbols-rounded" aria-hidden="true">add_circle</span>
+        <strong>Agregar otra tarjeta</strong>
+        <span class="small">Vincula un nuevo dispositivo a tu cuenta.</span>
+      </div>
+    </a>
+  </div>
+  {% endif %}
 </div>
+{% else %}
+<div class="card"><div class="card-body">
+  <div class="estado-vacio">
+    <span class="material-symbols-rounded" aria-hidden="true">directions_car</span>
+    <p class="mb-3">Todavía no tienes dispositivos vinculados.</p>
+    {% if puede_agregar %}<a class="btn btn-primary" href="{% url 'customer:agregar_dispositivo' %}"><span class="material-symbols-rounded" aria-hidden="true">add_card</span>Agregar tarjeta</a>{% endif %}
+  </div>
+</div></div>
+{% endif %}
 {% endblock %}

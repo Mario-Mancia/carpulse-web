@@ -1,0 +1,17 @@
+{% extends "layouts/panel.html" %}
+
+{% block contenido %}
+<div class="pagina-formulario">
+  <a class="volver btn btn-link btn-sm px-0" href="{% block url_volver %}{% url 'customer:panel' %}{% endblock url_volver %}"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>{% block texto_volver %}Mis vehículos{% endblock texto_volver %}</a>
+  <div class="encabezado-pagina">
+    <div class="d-flex align-items-center gap-3 min-w-0">
+      <span class="icono-encabezado"><span class="material-symbols-rounded" aria-hidden="true">{% block icono %}edit{% endblock icono %}</span></span>
+      <div class="min-w-0">
+        <h1 class="h3 mb-0">{% block titulo_pagina %}{% endblock titulo_pagina %}</h1>
+        {% block subtitulo %}{% endblock subtitulo %}
+      </div>
+    </div>
+  </div>
+  {% block cuerpo_formulario %}{% endblock cuerpo_formulario %}
+</div>
+{% endblock contenido %}

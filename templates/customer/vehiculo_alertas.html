@@ -3,16 +3,22 @@
 {% block titulo %}Alertas de {{ vehiculo.alias }} · {{ nombre_plataforma }}{% endblock %}
 
 {% block contenido %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="h3 mb-0">Alertas de {{ vehiculo.alias }}</h1>
-  <a class="btn btn-outline-primary btn-sm" href="{% url 'customer:vehiculo_detalle' vehiculo.pk %}">Volver al vehículo</a>
+<a class="volver btn btn-link btn-sm px-0" href="{% url 'customer:vehiculo_detalle' vehiculo.pk %}"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>Volver al vehículo</a>
+<div class="encabezado-pagina">
+  <div class="d-flex align-items-center gap-3 min-w-0">
+    <span class="icono-encabezado"><span class="material-symbols-rounded" aria-hidden="true">notifications</span></span>
+    <div class="min-w-0">
+      <h1 class="h3 mb-0">Alertas de {{ vehiculo.alias }}</h1>
+      <p class="text-body-secondary mb-0">Historial de lo que ha reportado tu dispositivo.</p>
+    </div>
+  </div>
 </div>
 
 <form method="get" class="card card-body mb-3">
   <div class="row g-2 align-items-end">
     <div class="col-md-5"><label class="form-label" for="{{ filtro.severidad.id_for_label }}">Severidad</label>{{ filtro.severidad }}</div>
     <div class="col-md-5"><label class="form-label" for="{{ filtro.tipo.id_for_label }}">Tipo</label>{{ filtro.tipo }}</div>
-    <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit">Filtrar</button></div>
+    <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit"><span class="material-symbols-rounded" aria-hidden="true">filter_list</span>Filtrar</button></div>
   </div>
 </form>
 
@@ -21,7 +27,7 @@
     {% for a in pagina %}
       {% include "components/alerta_fila.html" with a=a %}
     {% empty %}
-      <li class="list-group-item px-0 text-body-secondary">No hay alertas con ese filtro.</li>
+      <li class="list-group-item px-0">{% include "components/estado_vacio.html" with icono="notifications_off" mensaje="No hay alertas con ese filtro." %}</li>
     {% endfor %}
   </ul>
 </div></div>

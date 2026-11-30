@@ -1,16 +1,31 @@
-{% extends "layouts/panel.html" %}
+{% extends "layouts/formulario.html" %}
 
 {% block titulo %}Ajustes · {{ nombre_plataforma }}{% endblock %}
+{% block icono %}settings{% endblock %}
+{% block titulo_pagina %}Ajustes{% endblock %}
+{% block subtitulo %}<p class="text-body-secondary mb-0">Cuenta: {{ cliente.correo }}</p>{% endblock %}
 
-{% block contenido %}
-<div class="mx-auto cp-auth">
-  <h1 class="h3 mb-3">Ajustes</h1>
-  <p class="text-body-secondary">Cuenta: {{ cliente.correo }}</p>
-  <form method="post" novalidate>
-    {% csrf_token %}
-    {% include "components/formulario.html" with form=form %}
-    <button class="btn btn-primary" type="submit">Guardar</button>
-    <a class="btn btn-outline-secondary" href="{% url 'customer:panel' %}">Volver</a>
-  </form>
+{% block cuerpo_formulario %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card"><div class="card-body p-4">
+      <h2 class="titulo-tarjeta"><span class="material-symbols-rounded" aria-hidden="true">person</span>Tus datos y preferencias</h2>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "components/formulario.html" with form=form %}
+        {% url 'customer:panel' as volver_url %}
+        {% include "components/acciones_formulario.html" with texto="Guardar" volver=volver_url cancelar="Volver" %}
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card"><div class="card-body p-4">
+      <h2 class="titulo-tarjeta"><span class="material-symbols-rounded" aria-hidden="true">shield_person</span>Seguridad de la cuenta</h2>
+      <div class="d-grid gap-2">
+        <a class="dato-contacto" href="{% url 'account_change_password' %}"><span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">password</span></span><span><small>Acceso</small>Cambiar contraseña</span></a>
+        <a class="dato-contacto" href="{% url 'account_email' %}"><span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">alternate_email</span></span><span><small>Correos</small>Administrar correos</span></a>
+      </div>
+    </div></div>
+  </div>
 </div>
 {% endblock %}

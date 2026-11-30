@@ -1,16 +1,32 @@
-{% extends "layouts/panel.html" %}
+{% extends "layouts/formulario.html" %}
 
 {% block titulo %}Editar vehículo · {{ nombre_plataforma }}{% endblock %}
+{% block url_volver %}{% url 'customer:vehiculo_detalle' vehiculo.pk %}{% endblock %}
+{% block texto_volver %}Volver al vehículo{% endblock %}
+{% block icono %}edit{% endblock %}
+{% block titulo_pagina %}Editar vehículo{% endblock %}
+{% block subtitulo %}<p class="text-body-secondary mb-0">Tarjeta: <code>{{ vehiculo.dispositivo.serial }}</code>. El VIN y el protocolo los reporta el dispositivo.</p>{% endblock %}
 
-{% block contenido %}
-<div class="mx-auto cp-auth">
-  <h1 class="h3 mb-3">Editar vehículo</h1>
-  <p class="text-body-secondary">Tarjeta: <code>{{ vehiculo.dispositivo.serial }}</code>. El VIN y el protocolo los reporta el dispositivo.</p>
-  <form method="post" novalidate>
-    {% csrf_token %}
-    {% include "components/formulario.html" with form=form %}
-    <button class="btn btn-primary" type="submit">Guardar</button>
-    <a class="btn btn-outline-secondary" href="{% url 'customer:vehiculo_detalle' vehiculo.pk %}">Cancelar</a>
-  </form>
+{% block cuerpo_formulario %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card"><div class="card-body p-4">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "components/formulario.html" with form=form %}
+        {% url 'customer:vehiculo_detalle' vehiculo.pk as volver_url %}
+        {% include "components/acciones_formulario.html" with texto="Guardar" volver=volver_url %}
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card"><div class="card-body p-4">
+      <h2 class="titulo-tarjeta"><span class="material-symbols-rounded" aria-hidden="true">memory</span>Lo que reporta el dispositivo</h2>
+      <dl class="lista-datos mb-0">
+        <dt>VIN</dt><dd>{{ vehiculo.vin|default:"Aún no reportado" }}</dd>
+        <dt>Protocolo OBD2</dt><dd>{{ vehiculo.protocolo_obd|default:"Aún no reportado" }}</dd>
+      </dl>
+    </div></div>
+  </div>
 </div>
 {% endblock %}

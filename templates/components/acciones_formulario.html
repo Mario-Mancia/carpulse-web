@@ -1,0 +1,4 @@
+<div class="acciones-formulario">
+  <button class="btn {% if peligro %}btn-danger{% else %}btn-primary{% endif %}" type="submit"><span class="material-symbols-rounded" aria-hidden="true">{{ icono|default:"save" }}</span>{{ texto|default:"Guardar" }}</button>
+  <a class="btn btn-outline-secondary" href="{{ volver }}">{{ cancelar|default:"Cancelar" }}</a>
+</div>

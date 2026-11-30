@@ -1,16 +1,29 @@
-{% extends "layouts/panel.html" %}
+{% extends "layouts/formulario.html" %}
 
 {% block titulo %}Agregar tarjeta · {{ nombre_plataforma }}{% endblock %}
+{% block icono %}add_card{% endblock %}
+{% block titulo_pagina %}Agregar otra tarjeta{% endblock %}
+{% block subtitulo %}<p class="text-body-secondary mb-0">Puedes tener hasta {{ maximo }} dispositivos. Escribe el serial y el código de la tarjeta que viene con el nuevo dispositivo.</p>{% endblock %}
 
-{% block contenido %}
-<div class="mx-auto cp-auth">
-  <h1 class="h3 mb-3">Agregar otra tarjeta</h1>
-  <p class="text-body-secondary">Puedes tener hasta {{ maximo }} dispositivos. Escribe el serial y el código de la tarjeta que viene con el nuevo dispositivo.</p>
-  <form method="post" novalidate>
-    {% csrf_token %}
-    {% include "components/formulario.html" with form=form %}
-    <button class="btn btn-primary" type="submit">Vincular</button>
-    <a class="btn btn-outline-secondary" href="{% url 'customer:panel' %}">Cancelar</a>
-  </form>
+{% block cuerpo_formulario %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card"><div class="card-body p-4">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "components/formulario.html" with form=form %}
+        {% url 'customer:panel' as volver_url %}
+        {% include "components/acciones_formulario.html" with texto="Vincular" icono="link" volver=volver_url %}
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card"><div class="card-body p-4">
+      <h2 class="titulo-tarjeta"><span class="material-symbols-rounded" aria-hidden="true">help</span>¿Dónde está el código?</h2>
+      <div class="paso-numerado"><span class="numero">1</span><div>Busca la tarjeta que viene con tu dispositivo {{ nombre_plataforma }}.</div></div>
+      <div class="paso-numerado"><span class="numero">2</span><div>Copia el <strong>serial</strong> impreso en ella.</div></div>
+      <div class="paso-numerado mb-0"><span class="numero">3</span><div>Escribe el <strong>código</strong>. Es de un solo uso y queda asociado a tu cuenta.</div></div>
+    </div></div>
+  </div>
 </div>
 {% endblock %}

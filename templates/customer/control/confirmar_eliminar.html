@@ -1,19 +1,24 @@
-{% extends "layouts/panel.html" %}
+{% extends "layouts/formulario.html" %}
 
 {% block titulo %}Eliminar · {{ nombre_plataforma }}{% endblock %}
+{% block url_volver %}{{ volver }}{% endblock %}
+{% block texto_volver %}Volver{% endblock %}
+{% block icono %}delete{% endblock %}
+{% block titulo_pagina %}¿Eliminar este registro?{% endblock %}
 
-{% block contenido %}
-<div class="mx-auto cp-auth">
-  <h1 class="h3 mb-3">¿Eliminar este registro?</h1>
-  <div class="card card-body mb-3">
-    <div><strong>{{ objeto }}</strong></div>
-    <div class="small text-body-secondary">{{ vehiculo.alias }}</div>
+{% block cuerpo_formulario %}
+<div class="card zona-peligro pagina-angosta"><div class="card-body p-4">
+  <div class="d-flex align-items-start gap-3 mb-3">
+    <span class="icono-burbuja peligro"><span class="material-symbols-rounded" aria-hidden="true">warning</span></span>
+    <div>
+      <div><strong>{{ objeto }}</strong></div>
+      <div class="small text-body-secondary">{{ vehiculo.alias }}</div>
+    </div>
   </div>
   <p>Esta acción no se puede deshacer.</p>
   <form method="post">
     {% csrf_token %}
-    <button class="btn btn-danger" type="submit">Sí, eliminar</button>
-    <a class="btn btn-outline-secondary" href="{{ volver }}">Cancelar</a>
+    {% include "components/acciones_formulario.html" with texto="Sí, eliminar" icono="delete" volver=volver peligro=True %}
   </form>
-</div>
+</div></div>
 {% endblock %}

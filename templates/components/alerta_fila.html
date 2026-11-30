@@ -1,10 +1,13 @@
-<li class="list-group-item px-0">
-  <div class="d-flex justify-content-between align-items-start gap-3">
-    <strong>{{ a.texto.titulo }}</strong>
-    {% include "components/severidad.html" with a=a %}
-  </div>
-  {% if a.texto.detalle %}<div class="small">{{ a.texto.detalle }}</div>{% endif %}
-  <div class="small text-body-secondary">
-    {{ a.ocurrida_en|date:"d/m/Y H:i" }}{% if not a.hora_exacta %} (hora aproximada){% endif %}
+<li class="list-group-item px-0 alerta-fila alerta-{{ a.clase }}">
+  <span class="alerta-icono"><span class="material-symbols-rounded" aria-hidden="true">{% if a.clase == "danger" %}error{% elif a.clase == "warning" %}warning{% else %}info{% endif %}</span></span>
+  <div class="alerta-cuerpo">
+    <div class="d-flex justify-content-between align-items-start gap-3">
+      <strong>{{ a.texto.titulo }}</strong>
+      {% include "components/severidad.html" with a=a %}
+    </div>
+    {% if a.texto.detalle %}<div class="small">{{ a.texto.detalle }}</div>{% endif %}
+    <div class="small text-body-secondary">
+      {{ a.ocurrida_en|date:"d/m/Y H:i" }}{% if not a.hora_exacta %} (hora aproximada){% endif %}
+    </div>
   </div>
 </li>

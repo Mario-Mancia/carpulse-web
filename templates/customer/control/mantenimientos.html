@@ -3,44 +3,46 @@
 {% block titulo %}Servicios de {{ vehiculo.alias }} · {{ nombre_plataforma }}{% endblock %}
 
 {% block contenido %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="h3 mb-0">Servicios de {{ vehiculo.alias }}</h1>
-  <div class="d-flex gap-2">
-    <a class="btn btn-primary btn-sm" href="{% url 'customer:mantenimiento_nuevo' vehiculo.pk %}">Registrar servicio</a>
-    <a class="btn btn-outline-secondary btn-sm" href="{% url 'customer:control' vehiculo.pk %}">Volver al control</a>
+<a class="volver btn btn-link btn-sm px-0" href="{% url 'customer:control' vehiculo.pk %}"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>Volver al control</a>
+<div class="encabezado-pagina">
+  <div class="d-flex align-items-center gap-3 min-w-0">
+    <span class="icono-encabezado"><span class="material-symbols-rounded" aria-hidden="true">build</span></span>
+    <div class="min-w-0">
+      <h1 class="h3 mb-0">Servicios de {{ vehiculo.alias }}</h1>
+      <p class="text-body-secondary mb-0">Cambios de aceite, frenos y todo lo que le has hecho.</p>
+    </div>
   </div>
+  <a class="btn btn-primary btn-sm" href="{% url 'customer:mantenimiento_nuevo' vehiculo.pk %}"><span class="material-symbols-rounded" aria-hidden="true">add</span>Registrar servicio</a>
 </div>
 
 <form method="get" class="card card-body mb-3">
   <div class="row g-2 align-items-end">
     <div class="col-md-10"><label class="form-label" for="{{ filtro.tipo.id_for_label }}">Servicio</label>{{ filtro.tipo }}</div>
-    <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit">Filtrar</button></div>
+    <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit"><span class="material-symbols-rounded" aria-hidden="true">filter_list</span>Filtrar</button></div>
   </div>
 </form>
 
-<div class="card"><div class="card-body">
-  <div class="table-responsive">
-    <table class="table table-sm align-middle mb-0">
-      <thead><tr><th>Fecha</th><th>Servicio</th><th>Kilometraje</th><th>Costo</th><th>Taller</th><th></th></tr></thead>
-      <tbody>
-      {% for m in pagina %}
-        <tr>
-          <td>{{ m.fecha|date:"d/m/Y" }}</td>
-          <td>{{ m.tipo_texto }}{% if m.notas %}<div class="small text-body-secondary">{{ m.notas }}</div>{% endif %}</td>
-          <td>{{ m.km_texto }}</td>
-          <td>{{ m.costo_texto }}</td>
-          <td>{{ m.taller|default:"—" }}</td>
-          <td class="text-end text-nowrap">
-            <a class="btn btn-sm btn-outline-primary" href="{% url 'customer:mantenimiento_editar' vehiculo.pk m.pk %}">Editar</a>
-            <a class="btn btn-sm btn-outline-danger" href="{% url 'customer:mantenimiento_eliminar' vehiculo.pk m.pk %}">Eliminar</a>
-          </td>
-        </tr>
-      {% empty %}
-        <tr><td colspan="6" class="text-center text-body-secondary py-3">No hay servicios registrados.</td></tr>
-      {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div></div>
+<div class="table-responsive">
+  <table class="table table-hover align-middle mb-0 tabla-acciones">
+    <thead><tr><th>Fecha</th><th>Servicio</th><th>Kilometraje</th><th>Costo</th><th>Taller</th><th></th></tr></thead>
+    <tbody>
+    {% for m in pagina %}
+      <tr>
+        <td>{{ m.fecha|date:"d/m/Y" }}</td>
+        <td>{{ m.tipo_texto }}{% if m.notas %}<div class="small text-body-secondary">{{ m.notas }}</div>{% endif %}</td>
+        <td>{{ m.km_texto }}</td>
+        <td>{{ m.costo_texto }}</td>
+        <td>{{ m.taller|default:"—" }}</td>
+        <td>
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'customer:mantenimiento_editar' vehiculo.pk m.pk %}"><span class="material-symbols-rounded" aria-hidden="true">edit</span>Editar</a>
+          <a class="btn btn-sm btn-outline-danger" href="{% url 'customer:mantenimiento_eliminar' vehiculo.pk m.pk %}"><span class="material-symbols-rounded" aria-hidden="true">delete</span>Eliminar</a>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="celda-vacia">{% include "components/estado_vacio.html" with icono="build_circle" mensaje="No hay servicios registrados." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
 <div class="mt-3">{% include "components/paginacion.html" %}</div>
 {% endblock %}

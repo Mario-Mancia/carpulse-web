@@ -1,16 +1,18 @@
-{% extends "layouts/panel.html" %}
+{% extends "layouts/formulario.html" %}
 
 {% block titulo %}{{ titulo }} · {{ nombre_plataforma }}{% endblock %}
+{% block url_volver %}{{ volver }}{% endblock %}
+{% block texto_volver %}Volver{% endblock %}
+{% block icono %}edit_note{% endblock %}
+{% block titulo_pagina %}{{ titulo }}{% endblock %}
+{% block subtitulo %}<p class="text-body-secondary mb-0">{{ vehiculo.alias }}</p>{% endblock %}
 
-{% block contenido %}
-<div class="mx-auto cp-auth">
-  <h1 class="h3 mb-1">{{ titulo }}</h1>
-  <p class="text-body-secondary">{{ vehiculo.alias }}</p>
+{% block cuerpo_formulario %}
+<div class="card pagina-angosta"><div class="card-body p-4">
   <form method="post" novalidate>
     {% csrf_token %}
     {% include "components/formulario.html" with form=form %}
-    <button class="btn btn-primary" type="submit">Guardar</button>
-    <a class="btn btn-outline-secondary" href="{{ volver }}">Cancelar</a>
+    {% include "components/acciones_formulario.html" with texto="Guardar" volver=volver %}
   </form>
-</div>
+</div></div>
 {% endblock %}

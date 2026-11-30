@@ -1,4 +1,10 @@
-{% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
-{% for campo in form %}
+{% if form.non_field_errors %}
+<div class="alert alert-danger d-flex align-items-start gap-2" role="alert">
+  <span class="material-symbols-rounded" aria-hidden="true">error</span>
+  <div>{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>
+</div>
+{% endif %}
+{% for campo in form.hidden_fields %}{{ campo }}{% endfor %}
+{% for campo in form.visible_fields %}
   {% include "components/campo.html" with campo=campo %}
 {% endfor %}

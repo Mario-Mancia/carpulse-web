@@ -1,4 +1,7 @@
 {% extends "layouts/base.html" %}
+{% load static %}
+
+{% block estilos %}<link href="{% static 'css/panel.css' %}" rel="stylesheet">{% block estilos_panel %}{% endblock estilos_panel %}{% endblock %}
 
 {% block cuerpo %}
 {% include "components/barra.html" %}

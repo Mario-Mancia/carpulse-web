@@ -1,0 +1,45 @@
+/* Paneles del cliente y de gestión (Fase 6.3). Usa los tokens de app.css. */
+.pagina-formulario { max-width: 64rem; margin: 0 auto; }
+.pagina-angosta { max-width: 40rem; }
+.card .list-group { box-shadow: none; }
+.card .list-group-item { background: transparent; }
+
+/* Tarjetas de vehículo */
+.vehiculo-tarjeta { border-top: 4px solid var(--estado, var(--md-border)); }
+.vehiculo-tarjeta.estado-ok { --estado: var(--md-success); }
+.vehiculo-tarjeta.estado-aviso { --estado: var(--md-warning); }
+.vehiculo-tarjeta.estado-critico { --estado: var(--md-error); }
+.vehiculo-icono { width: 2.75rem; height: 2.75rem; border-radius: var(--md-radio-m); }
+.tarjeta-agregar { border: 2px dashed var(--md-border); background: transparent; box-shadow: none; color: var(--md-text-secondary); text-align: center; text-decoration: none; min-height: 14rem; }
+.tarjeta-agregar:hover { border-color: var(--md-primary); color: var(--md-primary); background: var(--md-primary-container); transform: none; box-shadow: none; }
+.tarjeta-agregar .material-symbols-rounded { font-size: 2.6rem; }
+
+/* Indicadores */
+.kpi-tarjeta { display: flex; align-items: center; gap: .9rem; }
+.kpi-tarjeta .kpi-etiqueta { font-size: .82rem; color: var(--md-text-secondary); }
+.kpi-valor.menor { font-size: 1.05rem; font-weight: 500; line-height: 1.25; }
+.kpi-icono.ok { background: var(--md-success-container); color: var(--md-success); }
+.kpi-icono.aviso { background: var(--md-warning-container); color: var(--md-warning); }
+.kpi-icono.peligro { background: var(--md-error-container); color: var(--md-error); }
+.icono-burbuja.peligro { background: var(--md-error-container); color: var(--md-error); }
+
+/* Alertas */
+.alerta-fila { display: flex; gap: .9rem; align-items: flex-start; }
+.alerta-icono { width: 2.25rem; height: 2.25rem; border-radius: var(--md-radio-m); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--md-surface-secondary); color: var(--md-text-secondary); }
+.alerta-danger .alerta-icono { background: var(--md-error-container); color: var(--md-error); }
+.alerta-warning .alerta-icono { background: var(--md-warning-container); color: var(--md-warning); }
+.alerta-cuerpo { flex: 1; min-width: 0; }
+
+/* Monitores de emisiones */
+.monitor-o { color: var(--md-success); }
+.monitor-i { color: var(--md-warning); }
+
+/* Avisos y estados vacíos en línea */
+.nota-informativa { display: flex; gap: .75rem; align-items: flex-start; padding: .9rem 1rem; margin-bottom: 1.25rem; border-radius: var(--md-radio-m); background: var(--md-info-container); color: var(--md-text); }
+.nota-informativa .material-symbols-rounded { color: var(--md-info); flex-shrink: 0; }
+.vacio-inline { display: flex; align-items: center; gap: .6rem; color: var(--md-text-secondary); }
+.vacio-inline .material-symbols-rounded { color: var(--md-primary); opacity: .8; }
+
+/* Formularios */
+.acciones-formulario { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.5rem; }
+.zona-peligro { border-color: var(--md-error); }

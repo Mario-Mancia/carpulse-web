@@ -3,46 +3,71 @@
 {% block titulo %}{{ vehiculo.alias }} · {{ nombre_plataforma }}{% endblock %}
 
 {% block contenido %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="h3 mb-0">{{ vehiculo.alias }} {% include "components/estado_dispositivo.html" with d=dispositivo %}</h1>
-  <div class="d-flex gap-2">
-    <a class="btn btn-primary btn-sm" href="{% url 'customer:control' vehiculo.pk %}">Control y mantenimiento</a>
-    <a class="btn btn-outline-primary btn-sm" href="{% url 'customer:vehiculo_editar' vehiculo.pk %}">Editar datos</a>
-    <a class="btn btn-outline-secondary btn-sm" href="{% url 'customer:panel' %}">Mis vehículos</a>
+<a class="volver btn btn-link btn-sm px-0" href="{% url 'customer:panel' %}"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>Mis vehículos</a>
+<div class="encabezado-pagina">
+  <div class="d-flex align-items-center gap-3 min-w-0">
+    <span class="icono-encabezado"><span class="material-symbols-rounded" aria-hidden="true">directions_car</span></span>
+    <div class="min-w-0">
+      <h1 class="h3 mb-0">{{ vehiculo.alias }} {% include "components/estado_dispositivo.html" with d=dispositivo %}</h1>
+      <p class="text-body-secondary mb-0">{{ vehiculo.descripcion|default:"Sin marca ni modelo" }}</p>
+    </div>
   </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-primary btn-sm" href="{% url 'customer:control' vehiculo.pk %}"><span class="material-symbols-rounded" aria-hidden="true">build</span>Control y mantenimiento</a>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'customer:vehiculo_editar' vehiculo.pk %}"><span class="material-symbols-rounded" aria-hidden="true">edit</span>Editar datos</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-3 kpi-tarjeta">
+    <span class="kpi-icono {% if conteo.criticas %}peligro{% else %}ok{% endif %}"><span class="material-symbols-rounded" aria-hidden="true">error</span></span>
+    <div><div class="kpi-etiqueta">Críticas (30 días)</div><div class="kpi-valor">{{ conteo.criticas }}</div></div>
+  </div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-3 kpi-tarjeta">
+    <span class="kpi-icono {% if conteo.advertencias %}aviso{% else %}ok{% endif %}"><span class="material-symbols-rounded" aria-hidden="true">warning</span></span>
+    <div><div class="kpi-etiqueta">Advertencias (30 días)</div><div class="kpi-valor">{{ conteo.advertencias }}</div></div>
+  </div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-3 kpi-tarjeta">
+    <span class="kpi-icono"><span class="material-symbols-rounded" aria-hidden="true">sync</span></span>
+    <div><div class="kpi-etiqueta">Última sincronización</div><div class="kpi-valor menor">{% if dispositivo.ultima_sincronizacion %}{{ dispositivo.ultima_sincronizacion|date:"d/m/Y H:i" }}{% else %}Aún no{% endif %}</div></div>
+  </div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-3 kpi-tarjeta">
+    <span class="kpi-icono"><span class="material-symbols-rounded" aria-hidden="true">credit_card</span></span>
+    <div><div class="kpi-etiqueta">Tarjeta</div><div class="kpi-valor menor"><code>{{ dispositivo.serial }}</code></div></div>
+  </div></div></div>
 </div>
 
 <div class="row g-4">
   <div class="col-lg-6">
     <div class="card h-100"><div class="card-body">
-      <h2 class="h5">Datos del vehículo</h2>
-      <dl class="row mb-0">
-        <dt class="col-sm-5">Marca y modelo</dt><dd class="col-sm-7">{{ vehiculo.descripcion|default:"—" }}</dd>
-        <dt class="col-sm-5">Placa</dt><dd class="col-sm-7">{{ vehiculo.placa|default:"—" }}</dd>
-        <dt class="col-sm-5">VIN</dt><dd class="col-sm-7">{{ vehiculo.vin|default:"Aún no reportado" }}</dd>
-        <dt class="col-sm-5">Protocolo OBD2</dt><dd class="col-sm-7">{{ vehiculo.protocolo_obd|default:"Aún no reportado" }}</dd>
-        <dt class="col-sm-5">Tarjeta</dt><dd class="col-sm-7"><code>{{ dispositivo.serial }}</code></dd>
-        <dt class="col-sm-5">Última sincronización</dt>
-        <dd class="col-sm-7">{% if dispositivo.ultima_sincronizacion %}{{ dispositivo.ultima_sincronizacion|date:"d/m/Y H:i" }}{% else %}Aún no{% endif %}</dd>
+      <h2 class="titulo-tarjeta"><span class="material-symbols-rounded" aria-hidden="true">info</span>Datos del vehículo</h2>
+      <dl class="lista-datos mb-0">
+        <dt>Marca y modelo</dt><dd>{{ vehiculo.descripcion|default:"—" }}</dd>
+        <dt>Placa</dt><dd>{{ vehiculo.placa|default:"—" }}</dd>
+        <dt>VIN</dt><dd>{{ vehiculo.vin|default:"Aún no reportado" }}</dd>
+        <dt>Protocolo OBD2</dt><dd>{{ vehiculo.protocolo_obd|default:"Aún no reportado" }}</dd>
+        <dt>Tarjeta</dt><dd><code>{{ dispositivo.serial }}</code></dd>
+        <dt>Última sincronización</dt>
+        <dd>{% if dispositivo.ultima_sincronizacion %}{{ dispositivo.ultima_sincronizacion|date:"d/m/Y H:i" }}{% else %}Aún no{% endif %}</dd>
       </dl>
     </div></div>
   </div>
 
   <div class="col-lg-6">
     <div class="card h-100"><div class="card-body">
-      <h2 class="h5">Monitores de emisiones</h2>
+      <h2 class="titulo-tarjeta"><span class="material-symbols-rounded" aria-hidden="true">eco</span>Monitores de emisiones</h2>
       {% if monitores %}
         <ul class="list-group list-group-flush">
           {% for nombre, estado, letra in monitores %}
-            <li class="list-group-item px-0 d-flex justify-content-between">
-              <span>{{ nombre }}</span>
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+              <span class="d-flex align-items-center gap-2"><span class="material-symbols-rounded monitor-{{ letra }}" aria-hidden="true">{% if letra == 'o' %}check_circle{% elif letra == 'i' %}pending{% else %}help{% endif %}</span>{{ nombre }}</span>
               <span class="badge {% if letra == 'o' %}text-bg-success{% elif letra == 'i' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ estado }}</span>
             </li>
           {% endfor %}
         </ul>
         <div class="small text-body-secondary mt-2">Actualizado el {{ vehiculo.monitores_en|date:"d/m/Y H:i" }}.</div>
       {% else %}
-        <p class="text-body-secondary mb-0">Aún no hay datos. Aparecerán cuando el dispositivo sincronice.</p>
+        <div class="vacio-inline"><span class="material-symbols-rounded" aria-hidden="true">hourglass_empty</span><span>Aún no hay datos. Aparecerán cuando el dispositivo sincronice.</span></div>
       {% endif %}
     </div></div>
   </div>
@@ -50,8 +75,8 @@
 
 <div class="card mt-4"><div class="card-body">
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-    <h2 class="h5 mb-0">Alertas recientes
-      <span class="text-body-secondary small">
+    <h2 class="titulo-tarjeta mb-0"><span class="material-symbols-rounded" aria-hidden="true">notifications</span>Alertas recientes
+      <span class="text-body-secondary small fw-normal">
         (30 días: {{ conteo.criticas }} críticas, {{ conteo.advertencias }} advertencias)
       </span>
     </h2>
@@ -61,7 +86,7 @@
     {% for a in alertas %}
       {% include "components/alerta_fila.html" with a=a %}
     {% empty %}
-      <li class="list-group-item px-0 text-body-secondary">Sin alertas. Todo en orden.</li>
+      <li class="list-group-item px-0"><div class="vacio-inline"><span class="material-symbols-rounded" aria-hidden="true">task_alt</span><span>Sin alertas. Todo en orden.</span></div></li>
     {% endfor %}
   </ul>
 </div></div>

@@ -154,5 +154,7 @@ def bs(campo):
     if campo.errors:
         clase += " is-invalid"
         atributos["aria-invalid"] = "true"
-    atributos["class"] = f"{widget.attrs.get('class', '')} {clase}".strip()
+    existentes = widget.attrs.get("class", "").split()
+    nuevas = [c for c in clase.split() if c not in existentes]
+    atributos["class"] = " ".join(existentes + nuevas)
     return campo.as_widget(attrs=atributos)

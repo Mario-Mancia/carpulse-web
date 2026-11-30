@@ -3,46 +3,57 @@
 {% block titulo %}Control de {{ vehiculo.alias }} · {{ nombre_plataforma }}{% endblock %}
 
 {% block contenido %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-  <h1 class="h3 mb-0">Control de {{ vehiculo.alias }}</h1>
-  <a class="btn btn-outline-secondary btn-sm" href="{% url 'customer:vehiculo_detalle' vehiculo.pk %}">Volver al vehículo</a>
+<a class="volver btn btn-link btn-sm px-0" href="{% url 'customer:vehiculo_detalle' vehiculo.pk %}"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>Volver al vehículo</a>
+<div class="encabezado-pagina">
+  <div class="d-flex align-items-center gap-3 min-w-0">
+    <span class="icono-encabezado"><span class="material-symbols-rounded" aria-hidden="true">build</span></span>
+    <div class="min-w-0">
+      <h1 class="h3 mb-0">Control de {{ vehiculo.alias }}</h1>
+      <p class="text-body-secondary mb-0">Servicios, combustible y recordatorios de mantenimiento.</p>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-primary btn-sm" href="{% url 'customer:mantenimiento_nuevo' vehiculo.pk %}"><span class="material-symbols-rounded" aria-hidden="true">build</span>Registrar servicio</a>
+    <a class="btn btn-primary btn-sm" href="{% url 'customer:recarga_nueva' vehiculo.pk %}"><span class="material-symbols-rounded" aria-hidden="true">local_gas_station</span>Registrar recarga</a>
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'customer:recordatorios' vehiculo.pk %}"><span class="material-symbols-rounded" aria-hidden="true">alarm</span>Recordatorios</a>
+  </div>
 </div>
-<p class="text-body-secondary">
-  {% if km_origen == "dispositivo" %}Kilometraje del dispositivo: <strong>{{ km_actual_texto }}</strong> (reportado el {{ km_actualizado|date:"d/m/Y H:i" }}).
-  {% elif km_actual_texto %}Último kilometraje registrado: <strong>{{ km_actual_texto }}</strong>, tomado de tus servicios y recargas.
-  {% else %}Aún no hay kilometraje registrado. Se toma de tus servicios y recargas.{% endif %}
-  {% if km_dispositivo_obsoleto %}<span class="d-block small">El dispositivo no reporta el kilometraje desde hace más de 7 días.</span>{% endif %}
-</p>
 
-<div class="d-flex flex-wrap gap-2 mb-4">
-  <a class="btn btn-primary btn-sm" href="{% url 'customer:mantenimiento_nuevo' vehiculo.pk %}">Registrar servicio</a>
-  <a class="btn btn-primary btn-sm" href="{% url 'customer:recarga_nueva' vehiculo.pk %}">Registrar recarga</a>
-  <a class="btn btn-outline-primary btn-sm" href="{% url 'customer:recordatorios' vehiculo.pk %}">Recordatorios</a>
+<div class="nota-informativa">
+  <span class="material-symbols-rounded" aria-hidden="true">speed</span>
+  <div>
+    {% if km_origen == "dispositivo" %}Kilometraje del dispositivo: <strong>{{ km_actual_texto }}</strong> (reportado el {{ km_actualizado|date:"d/m/Y H:i" }}).
+    {% elif km_actual_texto %}Último kilometraje registrado: <strong>{{ km_actual_texto }}</strong>, tomado de tus servicios y recargas.
+    {% else %}Aún no hay kilometraje registrado. Se toma de tus servicios y recargas.{% endif %}
+    {% if km_dispositivo_obsoleto %}<span class="d-block small">El dispositivo no reporta el kilometraje desde hace más de 7 días.</span>{% endif %}
+  </div>
 </div>
 
 <div class="row g-3 mb-4">
-  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-3">
-    <div class="text-body-secondary small">Rendimiento promedio</div>
-    <div class="h5 mb-0">{{ consumo_promedio|default:"Sin datos" }}</div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-3 kpi-tarjeta">
+    <span class="kpi-icono"><span class="material-symbols-rounded" aria-hidden="true">speed</span></span>
+    <div><div class="kpi-etiqueta">Rendimiento promedio</div><div class="kpi-valor menor">{{ consumo_promedio|default:"Sin datos" }}</div></div>
   </div></div></div>
-  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-3">
-    <div class="text-body-secondary small">Último rendimiento</div>
-    <div class="h5 mb-0">{{ consumo_ultimo|default:"Sin datos" }}</div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-3 kpi-tarjeta">
+    <span class="kpi-icono"><span class="material-symbols-rounded" aria-hidden="true">local_gas_station</span></span>
+    <div><div class="kpi-etiqueta">Último rendimiento</div><div class="kpi-valor menor">{{ consumo_ultimo|default:"Sin datos" }}</div></div>
   </div></div></div>
-  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-3">
-    <div class="text-body-secondary small">Gasto en 12 meses</div>
-    <div class="h5 mb-0">{{ gasto_total }}</div>
-    <div class="small text-body-secondary">Servicios {{ gasto_mantenimiento }} · Combustible {{ gasto_combustible }}</div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-3 kpi-tarjeta">
+    <span class="kpi-icono"><span class="material-symbols-rounded" aria-hidden="true">payments</span></span>
+    <div>
+      <div class="kpi-etiqueta">Gasto en 12 meses</div><div class="kpi-valor menor">{{ gasto_total }}</div>
+      <div class="small text-body-secondary">Servicios {{ gasto_mantenimiento }} · Combustible {{ gasto_combustible }}</div>
+    </div>
   </div></div></div>
-  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-3">
-    <div class="text-body-secondary small">Combustible en 12 meses</div>
-    <div class="h5 mb-0">{{ litros_12m }}</div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body py-3 kpi-tarjeta">
+    <span class="kpi-icono"><span class="material-symbols-rounded" aria-hidden="true">water_drop</span></span>
+    <div><div class="kpi-etiqueta">Combustible en 12 meses</div><div class="kpi-valor menor">{{ litros_12m }}</div></div>
   </div></div></div>
 </div>
 
 <div class="card mb-4"><div class="card-body">
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-    <h2 class="h5 mb-0">Próximos servicios
+    <h2 class="titulo-tarjeta mb-0"><span class="material-symbols-rounded" aria-hidden="true">event_upcoming</span>Próximos servicios
       {% if vencidos %}<span class="badge text-bg-danger">{{ vencidos }} vencido{{ vencidos|pluralize }}</span>{% endif %}
       {% if proximos %}<span class="badge text-bg-warning">{{ proximos }} próximo{{ proximos|pluralize }}</span>{% endif %}
     </h2>
@@ -60,8 +71,8 @@
         <div>{% include "components/estado_recordatorio.html" with e=e %}</div>
       </li>
     {% empty %}
-      <li class="list-group-item px-0 text-body-secondary">
-        Aún no tienes recordatorios. <a href="{% url 'customer:recordatorios' vehiculo.pk %}">Configúralos</a> para saber cuándo toca el siguiente servicio.
+      <li class="list-group-item px-0 vacio-inline"><span class="material-symbols-rounded" aria-hidden="true">alarm_add</span>
+        <span>Aún no tienes recordatorios. <a href="{% url 'customer:recordatorios' vehiculo.pk %}">Configúralos</a> para saber cuándo toca el siguiente servicio.</span>
       </li>
     {% endfor %}
   </ul>
@@ -71,7 +82,7 @@
   <div class="col-lg-6">
     <div class="card h-100"><div class="card-body">
       <div class="d-flex justify-content-between align-items-center mb-2">
-        <h2 class="h5 mb-0">Últimos servicios</h2>
+        <h2 class="titulo-tarjeta mb-0"><span class="material-symbols-rounded" aria-hidden="true">build</span>Últimos servicios</h2>
         <a class="btn btn-outline-primary btn-sm" href="{% url 'customer:mantenimientos' vehiculo.pk %}">Ver todos</a>
       </div>
       <ul class="list-group list-group-flush">
@@ -81,7 +92,7 @@
             {% if m.costo %}<span class="float-end">{{ m.costo_texto }}</span>{% endif %}
           </li>
         {% empty %}
-          <li class="list-group-item px-0 text-body-secondary">Todavía no registras servicios.</li>
+          <li class="list-group-item px-0 vacio-inline"><span class="material-symbols-rounded" aria-hidden="true">build_circle</span><span>Todavía no registras servicios.</span></li>
         {% endfor %}
       </ul>
     </div></div>
@@ -89,7 +100,7 @@
   <div class="col-lg-6">
     <div class="card h-100"><div class="card-body">
       <div class="d-flex justify-content-between align-items-center mb-2">
-        <h2 class="h5 mb-0">Últimas recargas</h2>
+        <h2 class="titulo-tarjeta mb-0"><span class="material-symbols-rounded" aria-hidden="true">local_gas_station</span>Últimas recargas</h2>
         <a class="btn btn-outline-primary btn-sm" href="{% url 'customer:recargas' vehiculo.pk %}">Ver todas</a>
       </div>
       <ul class="list-group list-group-flush">
@@ -99,7 +110,7 @@
             {% if r.costo %}<span class="float-end">{{ r.costo_texto }}</span>{% endif %}
           </li>
         {% empty %}
-          <li class="list-group-item px-0 text-body-secondary">Todavía no registras recargas.</li>
+          <li class="list-group-item px-0 vacio-inline"><span class="material-symbols-rounded" aria-hidden="true">local_gas_station</span><span>Todavía no registras recargas.</span></li>
         {% endfor %}
       </ul>
       {% if tramos %}
