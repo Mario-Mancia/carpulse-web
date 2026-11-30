@@ -1,1 +1,2 @@
+{% load allauth %}
 <span class="badge rounded-pill {% if 'success' in attrs.tags %}text-bg-success{% elif 'warning' in attrs.tags %}text-bg-warning{% elif 'danger' in attrs.tags %}text-bg-danger{% elif 'primary' in attrs.tags %}text-bg-primary{% else %}text-bg-secondary{% endif %}"{% if attrs.title %} title="{{ attrs.title }}"{% endif %}>{% slot %}{% endslot %}</span>
