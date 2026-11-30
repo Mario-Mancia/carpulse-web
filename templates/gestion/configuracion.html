@@ -3,50 +3,58 @@
 {% block titulo %}Configuración · {{ nombre_plataforma }}{% endblock %}
 
 {% block contenido %}
-<h1 class="h3 mb-4">Configuración de la plataforma</h1>
+<a class="volver btn btn-link btn-sm px-0" href="{% url 'gestion:panel' %}"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>Volver a gestión</a>
+<div class="encabezado-pagina">
+  <div class="d-flex align-items-center gap-3 min-w-0">
+    <span class="icono-encabezado"><span class="material-symbols-rounded" aria-hidden="true">tune</span></span>
+    <div class="min-w-0">
+      <h1 class="h3 mb-0">Configuración de la plataforma</h1>
+      <p class="text-body-secondary mb-0">Datos generales e imágenes que se ven en el sitio.</p>
+    </div>
+  </div>
+</div>
 
 <div class="row g-4">
   <div class="col-lg-6">
-    <div class="card"><div class="card-body">
-      <h2 class="h5">Datos generales</h2>
+    <div class="card"><div class="card-body p-4">
+      <h2 class="titulo-tarjeta"><span class="material-symbols-rounded" aria-hidden="true">settings</span>Datos generales</h2>
       <form method="post" novalidate>
         {% csrf_token %}
         <input type="hidden" name="accion" value="guardar_config">
         {% include "components/formulario.html" with form=form %}
-        <button class="btn btn-primary" type="submit">Guardar</button>
+        <button class="btn btn-primary" type="submit"><span class="material-symbols-rounded" aria-hidden="true">save</span>Guardar</button>
       </form>
     </div></div>
   </div>
 
   <div class="col-lg-6">
-    <div class="card"><div class="card-body">
-      <h2 class="h5">Recursos gráficos</h2>
-      <ul class="list-group mb-3">
+    <div class="card"><div class="card-body p-4">
+      <h2 class="titulo-tarjeta"><span class="material-symbols-rounded" aria-hidden="true">image</span>Recursos gráficos</h2>
+      <div class="mb-4">
         {% for clave, etiqueta, recurso in recursos_lista %}
-          <li class="list-group-item d-flex align-items-center justify-content-between gap-3">
-            <div class="d-flex align-items-center gap-3">
-              {% if recurso %}<img src="{{ recurso.url }}" alt="" height="40">{% endif %}
-              <div>
-                <div>{{ etiqueta }}</div>
-                <small class="text-body-secondary">{% if recurso %}Asignado{% else %}Sin asignar{% endif %}</small>
-              </div>
+          <div class="recurso-fila">
+            {% if recurso %}<img class="recurso-miniatura" src="{{ recurso.url }}" alt="">{% else %}<span class="recurso-miniatura recurso-vacio"><span class="material-symbols-rounded" aria-hidden="true">add_photo_alternate</span></span>{% endif %}
+            <div class="flex-grow-1 min-w-0">
+              <div>{{ etiqueta }}</div>
+              <small class="text-body-secondary">{% if recurso %}Asignado{% else %}Sin asignar{% endif %}</small>
             </div>
             {% if recurso %}
               <form method="post" class="m-0">
                 {% csrf_token %}
                 <input type="hidden" name="accion" value="quitar_recurso">
                 <input type="hidden" name="clave" value="{{ clave }}">
-                <button class="btn btn-sm btn-outline-danger" type="submit">Quitar</button>
+                <button class="btn btn-sm btn-outline-danger" type="submit"><span class="material-symbols-rounded" aria-hidden="true">delete</span>Quitar</button>
               </form>
             {% endif %}
-          </li>
+          </div>
         {% endfor %}
-      </ul>
+      </div>
+      <h3 class="etiqueta-seccion">Subir o reemplazar</h3>
       <form method="post" enctype="multipart/form-data" novalidate>
         {% csrf_token %}
         <input type="hidden" name="accion" value="subir_recurso">
         {% include "components/formulario.html" with form=form_recurso %}
-        <button class="btn btn-primary" type="submit">Subir imagen</button>
+        <button class="btn btn-primary" type="submit"><span class="material-symbols-rounded" aria-hidden="true">upload</span>Subir imagen</button>
       </form>
     </div></div>
   </div>

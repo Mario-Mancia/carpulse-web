@@ -3,26 +3,32 @@
 {% block titulo %}{{ dispositivo.serial }} · {{ nombre_plataforma }}{% endblock %}
 
 {% block contenido %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="h3 mb-0"><code>{{ dispositivo.serial }}</code> {% include "components/estado_dispositivo.html" with d=dispositivo %}</h1>
-  <a class="btn btn-outline-primary btn-sm" href="{% url 'gestion:dispositivos' %}">Volver a dispositivos</a>
+<a class="volver btn btn-link btn-sm px-0" href="{% url 'gestion:dispositivos' %}"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>Volver a dispositivos</a>
+<div class="encabezado-pagina">
+  <div class="d-flex align-items-center gap-3 min-w-0">
+    <span class="icono-encabezado"><span class="material-symbols-rounded" aria-hidden="true">memory</span></span>
+    <div class="min-w-0">
+      <h1 class="h3 mb-0"><code>{{ dispositivo.serial }}</code> {% include "components/estado_dispositivo.html" with d=dispositivo %}</h1>
+      <p class="text-body-secondary mb-0">{% if dispositivo.cliente %}{{ dispositivo.cliente.nombre_visible }}{% else %}Sin cliente asignado{% endif %}</p>
+    </div>
+  </div>
 </div>
 
 <div class="row g-4">
   <div class="col-lg-6">
     <div class="card h-100"><div class="card-body">
-      <h2 class="h5">Información</h2>
-      <dl class="row mb-0">
-        <dt class="col-sm-5">Lote</dt><dd class="col-sm-7">{{ dispositivo.lote.nombre }}</dd>
-        <dt class="col-sm-5">Cliente</dt>
-        <dd class="col-sm-7">{% if dispositivo.cliente %}{{ dispositivo.cliente.nombre_visible }}<div class="small text-body-secondary">{{ dispositivo.cliente.correo }}</div>{% else %}—{% endif %}</dd>
-        <dt class="col-sm-5">Vinculado el</dt><dd class="col-sm-7">{% if dispositivo.vinculado_en %}{{ dispositivo.vinculado_en|date:"d/m/Y H:i" }}{% else %}—{% endif %}</dd>
-        <dt class="col-sm-5">Última sincronización</dt><dd class="col-sm-7">{% if dispositivo.ultima_sincronizacion %}{{ dispositivo.ultima_sincronizacion|date:"d/m/Y H:i" }}{% else %}Nunca{% endif %}</dd>
-        <dt class="col-sm-5">Firmware</dt><dd class="col-sm-7">{{ dispositivo.firmware_version|default:"—" }}</dd>
-        <dt class="col-sm-5">Protocolo</dt><dd class="col-sm-7">{{ dispositivo.protocolo|default_if_none:"—" }}</dd>
+      <h2 class="titulo-tarjeta"><span class="material-symbols-rounded" aria-hidden="true">info</span>Información</h2>
+      <dl class="lista-datos mb-0">
+        <dt>Lote</dt><dd>{{ dispositivo.lote.nombre }}</dd>
+        <dt>Cliente</dt>
+        <dd>{% if dispositivo.cliente %}{{ dispositivo.cliente.nombre_visible }}<div class="small text-body-secondary fw-normal">{{ dispositivo.cliente.correo }}</div>{% else %}—{% endif %}</dd>
+        <dt>Vinculado el</dt><dd>{% if dispositivo.vinculado_en %}{{ dispositivo.vinculado_en|date:"d/m/Y H:i" }}{% else %}—{% endif %}</dd>
+        <dt>Última sincronización</dt><dd>{% if dispositivo.ultima_sincronizacion %}{{ dispositivo.ultima_sincronizacion|date:"d/m/Y H:i" }}{% else %}Nunca{% endif %}</dd>
+        <dt>Firmware</dt><dd>{{ dispositivo.firmware_version|default:"—" }}</dd>
+        <dt>Protocolo</dt><dd>{{ dispositivo.protocolo|default_if_none:"—" }}</dd>
         {% if dispositivo.bloqueado %}
-        <dt class="col-sm-5">Bloqueado desde</dt><dd class="col-sm-7">{{ dispositivo.bloqueado_en|date:"d/m/Y H:i" }}</dd>
-        <dt class="col-sm-5">Motivo</dt><dd class="col-sm-7">{{ dispositivo.bloqueado_motivo }}</dd>
+        <dt>Bloqueado desde</dt><dd>{{ dispositivo.bloqueado_en|date:"d/m/Y H:i" }}</dd>
+        <dt>Motivo</dt><dd>{{ dispositivo.bloqueado_motivo }}</dd>
         {% endif %}
       </dl>
     </div></div>
@@ -30,11 +36,11 @@
 
   <div class="col-lg-6">
     <div class="card h-100"><div class="card-body">
-      <h2 class="h5">Acciones</h2>
+      <h2 class="titulo-tarjeta"><span class="material-symbols-rounded" aria-hidden="true">bolt</span>Acciones</h2>
       {% if dispositivo.bloqueado %}
         <form method="post" action="{% url 'gestion:dispositivo_desbloquear' dispositivo.pk %}" class="mb-3">
           {% csrf_token %}
-          <button class="btn btn-success" type="submit">Desbloquear</button>
+          <button class="btn btn-success" type="submit"><span class="material-symbols-rounded" aria-hidden="true">lock_open</span>Desbloquear</button>
         </form>
       {% else %}
         <form method="post" action="{% url 'gestion:dispositivo_bloquear' dispositivo.pk %}" class="mb-3">
@@ -42,7 +48,7 @@
           <label class="form-label" for="{{ form_bloqueo.motivo.id_for_label }}">Motivo del bloqueo</label>
           <div class="input-group">
             {{ form_bloqueo.motivo }}
-            <button class="btn btn-danger" type="submit">Bloquear</button>
+            <button class="btn btn-danger" type="submit"><span class="material-symbols-rounded" aria-hidden="true">block</span>Bloquear</button>
           </div>
         </form>
       {% endif %}
@@ -57,7 +63,7 @@
             <label class="form-check-label" for="confirmar">{{ form_desvincular.confirmar.label }}</label>
           </div>
           <input class="form-control mb-2" type="text" name="nota" maxlength="250" placeholder="Nota (opcional)">
-          <button class="btn btn-outline-danger" type="submit">Desvincular</button>
+          <button class="btn btn-outline-danger" type="submit"><span class="material-symbols-rounded" aria-hidden="true">link_off</span>Desvincular</button>
         </form>
       {% endif %}
     </div></div>
@@ -65,15 +71,18 @@
 </div>
 
 <div class="card mt-4"><div class="card-body">
-  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-    <h2 class="h5 mb-0">Actividad</h2>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="titulo-tarjeta mb-0"><span class="material-symbols-rounded" aria-hidden="true">monitoring</span>Actividad</h2>
     {% if es_administrador %}<a class="btn btn-outline-primary btn-sm" href="{% url 'gestion:dispositivo_alertas' dispositivo.pk %}">Ver historial de alertas</a>{% endif %}
   </div>
   <div class="row g-3 mb-3">
-    <div class="col-6 col-md-3"><div class="text-body-secondary small">Sincronizaciones (24 h)</div><div class="h5 mb-0">{{ actividad.sincronizaciones_24h }}</div></div>
-    <div class="col-6 col-md-3"><div class="text-body-secondary small">Alertas ({{ actividad.dias }} días)</div><div class="h5 mb-0">{{ actividad.total }}</div></div>
-    <div class="col-6 col-md-3"><div class="text-body-secondary small">Críticas</div><div class="h5 mb-0">{{ actividad.criticas }}</div></div>
-    <div class="col-6 col-md-3"><div class="text-body-secondary small">Advertencias</div><div class="h5 mb-0">{{ actividad.advertencias }}</div></div>
+    <div class="col-6 col-md-3">{% include "components/kpi.html" with etiqueta="Sincronizaciones (24 h)" valor=actividad.sincronizaciones_24h icono="sync" %}</div>
+    <div class="col-6 col-md-3"><div class="card h-100"><div class="card-body py-3 kpi-tarjeta">
+      <span class="kpi-icono"><span class="material-symbols-rounded" aria-hidden="true">notifications</span></span>
+      <div><div class="kpi-etiqueta">Alertas ({{ actividad.dias }} días)</div><div class="kpi-valor">{{ actividad.total }}</div></div>
+    </div></div></div>
+    <div class="col-6 col-md-3">{% include "components/kpi.html" with etiqueta="Críticas" valor=actividad.criticas icono="error" tono="ok" peligro_si=actividad.criticas %}</div>
+    <div class="col-6 col-md-3">{% include "components/kpi.html" with etiqueta="Advertencias" valor=actividad.advertencias icono="warning" tono="ok" aviso_si=actividad.advertencias %}</div>
   </div>
   {% if not es_administrador %}<p class="small text-body-secondary">El detalle de las alertas del cliente solo lo ve un administrador.</p>{% endif %}
   <div class="table-responsive">
@@ -89,7 +98,7 @@
           <td class="text-end">{{ s.eventos_descartados }}</td>
         </tr>
       {% empty %}
-        <tr><td colspan="5" class="text-center text-body-secondary py-3">El dispositivo todavía no ha sincronizado.</td></tr>
+        <tr><td colspan="5" class="celda-vacia">{% include "components/estado_vacio.html" with icono="cloud_off" mensaje="El dispositivo todavía no ha sincronizado." %}</td></tr>
       {% endfor %}
       </tbody>
     </table>
@@ -97,10 +106,11 @@
 </div></div>
 
 <div class="card mt-4"><div class="card-body">
-  <h2 class="h5">Historial del dispositivo</h2>
-  <ul class="list-group list-group-flush">
+  <h2 class="titulo-tarjeta"><span class="material-symbols-rounded" aria-hidden="true">history</span>Historial del dispositivo</h2>
+  {% if eventos %}
+  <ul class="linea-tiempo">
     {% for e in eventos %}
-      <li class="list-group-item px-0">
+      <li>
         <div class="d-flex justify-content-between gap-3">
           <strong>{{ e.get_tipo_display }}</strong>
           <span class="text-body-secondary small">{{ e.creado_en|date:"d/m/Y H:i" }}</span>
@@ -111,9 +121,10 @@
           {% if e.nota %} · {{ e.nota }}{% endif %}
         </div>
       </li>
-    {% empty %}
-      <li class="list-group-item px-0 text-body-secondary">Sin eventos.</li>
     {% endfor %}
   </ul>
+  {% else %}
+  <div class="vacio-inline"><span class="material-symbols-rounded" aria-hidden="true">history_toggle_off</span><span>Sin eventos.</span></div>
+  {% endif %}
 </div></div>
 {% endblock %}

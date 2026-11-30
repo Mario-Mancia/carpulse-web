@@ -3,17 +3,22 @@
 {% block titulo %}Alertas de {{ dispositivo.serial }} · {{ nombre_plataforma }}{% endblock %}
 
 {% block contenido %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="h3 mb-0">Alertas de <code>{{ dispositivo.serial }}</code></h1>
-  <a class="btn btn-outline-primary btn-sm" href="{% url 'gestion:dispositivo_detalle' dispositivo.pk %}">Volver al dispositivo</a>
+<a class="volver btn btn-link btn-sm px-0" href="{% url 'gestion:dispositivo_detalle' dispositivo.pk %}"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>Volver al dispositivo</a>
+<div class="encabezado-pagina">
+  <div class="d-flex align-items-center gap-3 min-w-0">
+    <span class="icono-encabezado"><span class="material-symbols-rounded" aria-hidden="true">notifications</span></span>
+    <div class="min-w-0">
+      <h1 class="h3 mb-0">Alertas de <code>{{ dispositivo.serial }}</code></h1>
+      {% if dispositivo.cliente %}<p class="text-body-secondary mb-0">Cliente: {{ dispositivo.cliente.nombre_visible }} ({{ dispositivo.cliente.correo }})</p>{% endif %}
+    </div>
+  </div>
 </div>
-{% if dispositivo.cliente %}<p class="text-body-secondary">Cliente: {{ dispositivo.cliente.nombre_visible }} ({{ dispositivo.cliente.correo }})</p>{% endif %}
 
 <form method="get" class="card card-body mb-3">
   <div class="row g-2 align-items-end">
     <div class="col-md-5"><label class="form-label" for="{{ filtro.severidad.id_for_label }}">Severidad</label>{{ filtro.severidad }}</div>
     <div class="col-md-5"><label class="form-label" for="{{ filtro.tipo.id_for_label }}">Tipo</label>{{ filtro.tipo }}</div>
-    <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit">Filtrar</button></div>
+    <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit"><span class="material-symbols-rounded" aria-hidden="true">filter_list</span>Filtrar</button></div>
   </div>
 </form>
 
@@ -22,7 +27,7 @@
     {% for a in pagina %}
       {% include "components/alerta_fila.html" with a=a %}
     {% empty %}
-      <li class="list-group-item px-0 text-body-secondary">No hay alertas con ese filtro.</li>
+      <li class="list-group-item px-0">{% include "components/estado_vacio.html" with icono="notifications_off" mensaje="No hay alertas con ese filtro." %}</li>
     {% endfor %}
   </ul>
 </div></div>

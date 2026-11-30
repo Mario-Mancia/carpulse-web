@@ -10,3 +10,5 @@
 </main>
 {% include "components/footer.html" %}
 {% endblock %}
+
+{% block scripts %}<script src="{% static 'js/panel.js' %}" defer></script>{% block scripts_panel %}{% endblock scripts_panel %}{% endblock %}

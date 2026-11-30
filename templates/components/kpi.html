@@ -1,0 +1,4 @@
+<div class="card h-100"><div class="card-body py-3 kpi-tarjeta">
+  <span class="kpi-icono {% if peligro_si %}peligro{% elif aviso_si %}aviso{% else %}{{ tono }}{% endif %}"><span class="material-symbols-rounded" aria-hidden="true">{{ icono }}</span></span>
+  <div><div class="kpi-etiqueta">{{ etiqueta }}</div><div class="kpi-valor{% if menor %} menor{% endif %}">{{ valor }}</div></div>
+</div></div>

@@ -43,3 +43,28 @@
 /* Formularios */
 .acciones-formulario { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.5rem; }
 .zona-peligro { border-color: var(--md-error); }
+
+/* Gestión (Fase 6.4) */
+.tarjeta-acceso { display: flex; flex-direction: row; align-items: center; gap: .9rem; padding: 1rem 1.1rem; height: 100%; text-decoration: none; color: var(--md-text); background: var(--md-surface); border: 1px solid var(--md-border); border-radius: var(--md-radio-l, 1rem); transition: border-color .15s, box-shadow .15s; }
+.tarjeta-acceso:hover { border-color: var(--md-primary); box-shadow: var(--md-sombra-2, 0 2px 8px rgba(0,0,0,.12)); color: var(--md-text); }
+.tarjeta-acceso .icono-burbuja { flex-shrink: 0; }
+.tarjeta-acceso > span:last-child { min-width: 0; }
+.tarjeta-acceso strong { display: block; }
+.tarjeta-acceso small { color: var(--md-text-secondary); }
+
+.recurso-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: .9rem 0; border-bottom: 1px solid var(--md-border); }
+.recurso-fila:last-child { border-bottom: 0; }
+.recurso-miniatura { width: 4.5rem; height: 3.2rem; object-fit: cover; border-radius: var(--md-radio-s, .5rem); border: 1px solid var(--md-border); background: var(--md-surface-secondary); }
+.recurso-vacio { width: 4.5rem; height: 3.2rem; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--md-radio-s, .5rem); border: 1px dashed var(--md-border); color: var(--md-text-secondary); }
+
+.celda-persona { display: flex; align-items: center; gap: .65rem; }
+.avatar-chico { width: 2rem; height: 2rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 600; font-size: .85rem; background: var(--md-primary-container); color: var(--md-primary); }
+
+.codigo-secreto { font-size: 1.15rem; padding: .35rem .7rem; border-radius: var(--md-radio-s, .5rem); background: var(--md-surface-secondary); color: var(--md-text); word-break: break-all; }
+.nota-informativa.aviso { background: var(--md-warning-container); }
+.nota-informativa.aviso .material-symbols-rounded { color: var(--md-warning); }
+
+@media print {
+  .no-imprimir, .navbar, footer, .barra-lateral { display: none !important; }
+  .table { font-size: .85rem; }
+}

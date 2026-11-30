@@ -1,16 +1,19 @@
-{% extends "layouts/panel.html" %}
+{% extends "layouts/formulario.html" %}
 
 {% block titulo %}Nuevo empleado · {{ nombre_plataforma }}{% endblock %}
+{% block url_volver %}{% url 'gestion:empleados' %}{% endblock %}
+{% block texto_volver %}Volver a empleados{% endblock %}
+{% block icono %}person_add{% endblock %}
+{% block titulo_pagina %}Nuevo empleado{% endblock %}
+{% block subtitulo %}<p class="text-body-secondary mb-0">La cuenta nace activa y con el correo verificado. El empleado entra por la misma pantalla de ingreso y llega a Gestión.</p>{% endblock %}
 
-{% block contenido %}
-<div class="mx-auto" style="max-width: 640px;">
-  <h1 class="h3 mb-3">Nuevo empleado</h1>
-  <p class="text-body-secondary">La cuenta nace activa y con el correo verificado. El empleado entra por la misma pantalla de ingreso y llega a Gestión.</p>
+{% block cuerpo_formulario %}
+<div class="card pagina-angosta"><div class="card-body p-4">
   <form method="post" novalidate>
     {% csrf_token %}
     {% include "components/formulario.html" with form=form %}
-    <button class="btn btn-primary" type="submit">Crear empleado</button>
-    <a class="btn btn-outline-secondary" href="{% url 'gestion:empleados' %}">Cancelar</a>
+    {% url 'gestion:empleados' as volver_url %}
+    {% include "components/acciones_formulario.html" with texto="Crear empleado" icono="person_add" volver=volver_url %}
   </form>
-</div>
+</div></div>
 {% endblock %}

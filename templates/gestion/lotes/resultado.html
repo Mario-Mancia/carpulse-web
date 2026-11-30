@@ -3,36 +3,38 @@
 {% block titulo %}Tarjetas generadas · {{ nombre_plataforma }}{% endblock %}
 
 {% block contenido %}
-<div class="alert alert-warning">
-  <strong>Guarda estos códigos ahora.</strong> No se vuelven a mostrar: en la base de datos solo queda una huella que no permite recuperarlos.
+<div class="nota-informativa aviso">
+  <span class="material-symbols-rounded" aria-hidden="true">warning</span>
+  <div><strong>Guarda estos códigos ahora.</strong> No se vuelven a mostrar: en la base de datos solo queda una huella que no permite recuperarlos.</div>
 </div>
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="h3 mb-0">{{ lote.nombre }} · {{ tarjetas|length }} tarjeta{{ tarjetas|length|pluralize }}</h1>
-  <div class="d-flex gap-2">
-    <button class="btn btn-primary" type="button" id="descargar-csv">Descargar CSV</button>
-    <button class="btn btn-outline-primary" type="button" onclick="window.print()">Imprimir</button>
+<div class="encabezado-pagina">
+  <div class="d-flex align-items-center gap-3 min-w-0">
+    <span class="icono-encabezado"><span class="material-symbols-rounded" aria-hidden="true">inventory_2</span></span>
+    <h1 class="h3 mb-0">{{ lote.nombre }} · {{ tarjetas|length }} tarjeta{{ tarjetas|length|pluralize }}</h1>
+  </div>
+  <div class="d-flex flex-wrap gap-2 no-imprimir">
+    <button class="btn btn-primary" type="button" id="descargar-csv"><span class="material-symbols-rounded" aria-hidden="true">download</span>Descargar CSV</button>
+    <button class="btn btn-outline-primary" type="button" onclick="window.print()"><span class="material-symbols-rounded" aria-hidden="true">print</span>Imprimir</button>
     <a class="btn btn-outline-secondary" href="{% url 'gestion:lotes' %}">Terminé</a>
   </div>
 </div>
 
-<div class="card">
-  <div class="table-responsive">
-    <table class="table table-sm align-middle mb-0">
-      <thead><tr><th>#</th><th>Serial</th><th>Código</th></tr></thead>
-      <tbody>
-      {% for serial, codigo in tarjetas %}
-        <tr><td>{{ forloop.counter }}</td><td><code>{{ serial }}</code></td><td><code>{{ codigo }}</code></td></tr>
-      {% endfor %}
-      </tbody>
-    </table>
-  </div>
+<div class="table-responsive">
+  <table class="table table-sm align-middle mb-0">
+    <thead><tr><th>#</th><th>Serial</th><th>Código</th></tr></thead>
+    <tbody>
+    {% for serial, codigo in tarjetas %}
+      <tr><td>{{ forloop.counter }}</td><td><code>{{ serial }}</code></td><td><code>{{ codigo }}</code></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
 </div>
 
 {{ csv_texto|json_script:"datos-csv" }}
 {% endblock %}
 
-{% block scripts %}
+{% block scripts_panel %}
 <script>
   (function () {
     var boton = document.getElementById("descargar-csv");

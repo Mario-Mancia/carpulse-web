@@ -3,23 +3,32 @@
 {% block titulo %}Contraseña · {{ nombre_plataforma }}{% endblock %}
 
 {% block contenido %}
-<div class="mx-auto" style="max-width: 640px;">
-  <h1 class="h3 mb-3">{% if motivo == "alta" %}Empleado creado{% else %}Contraseña restablecida{% endif %}</h1>
+<div class="pagina-formulario pagina-angosta">
+  <div class="encabezado-pagina">
+    <div class="d-flex align-items-center gap-3 min-w-0">
+      <span class="icono-encabezado"><span class="material-symbols-rounded" aria-hidden="true">{% if motivo == "alta" %}how_to_reg{% else %}lock_reset{% endif %}</span></span>
+      <h1 class="h3 mb-0">{% if motivo == "alta" %}Empleado creado{% else %}Contraseña restablecida{% endif %}</h1>
+    </div>
+  </div>
   <div class="card mb-3"><div class="card-body">
-    <dl class="row mb-0">
-      <dt class="col-sm-4">Empleado</dt><dd class="col-sm-8">{{ usuario.nombre_completo }}</dd>
-      <dt class="col-sm-4">Correo</dt><dd class="col-sm-8">{{ usuario.correo }}</dd>
+    <dl class="lista-datos mb-0">
+      <dt>Empleado</dt><dd>{{ usuario.nombre_completo }}</dd>
+      <dt>Correo</dt><dd>{{ usuario.correo }}</dd>
       {% if clave %}
-        <dt class="col-sm-4">Contraseña</dt><dd class="col-sm-8"><code class="fs-5">{{ clave }}</code></dd>
+        <dt>Contraseña</dt>
+        <dd class="d-flex flex-wrap align-items-center gap-2"><code class="codigo-secreto" id="clave-nueva">{{ clave }}</code>
+          <button class="btn btn-outline-secondary btn-sm no-imprimir" type="button" data-copiar="#clave-nueva"><span class="material-symbols-rounded" aria-hidden="true">content_copy</span><span class="etiqueta-copiar">Copiar</span></button></dd>
       {% endif %}
     </dl>
   </div></div>
   {% if clave %}
-    <div class="alert alert-warning">Esta contraseña se muestra <strong>una sola vez</strong>. Entrégasela al empleado por un medio seguro; después no se puede recuperar (solo restablecer).</div>
+    <div class="nota-informativa aviso"><span class="material-symbols-rounded" aria-hidden="true">warning</span><div>Esta contraseña se muestra <strong>una sola vez</strong>. Entrégasela al empleado por un medio seguro; después no se puede recuperar (solo restablecer).</div></div>
   {% else %}
-    <div class="alert alert-info">Se usó la contraseña que usted escribió.</div>
+    <div class="nota-informativa"><span class="material-symbols-rounded" aria-hidden="true">info</span><div>Se usó la contraseña que usted escribió.</div></div>
   {% endif %}
-  <a class="btn btn-primary" href="{% url 'gestion:empleado_detalle' usuario.pk %}">Ver empleado</a>
-  <a class="btn btn-outline-secondary" href="{% url 'gestion:empleados' %}">Volver a empleados</a>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-primary" href="{% url 'gestion:empleado_detalle' usuario.pk %}">Ver empleado</a>
+    <a class="btn btn-outline-secondary" href="{% url 'gestion:empleados' %}">Volver a empleados</a>
+  </div>
 </div>
 {% endblock %}

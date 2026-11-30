@@ -3,27 +3,40 @@
 {% block titulo %}Gestión · {{ nombre_plataforma }}{% endblock %}
 
 {% block contenido %}
-<h1 class="h3">Gestión</h1>
-<p class="text-body-secondary">Sesión de {{ user.nombre_completo }}.</p>
-
-<div class="row g-3 mb-4">
-  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-3"><div class="text-body-secondary small">Dispositivos</div><div class="h4 mb-0">{{ resumen.total }}</div></div></div></div>
-  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-3"><div class="text-body-secondary small">Vinculados</div><div class="h4 mb-0">{{ resumen.vinculados }}</div></div></div></div>
-  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-3"><div class="text-body-secondary small">Bloqueados</div><div class="h4 mb-0">{{ resumen.bloqueados }}</div></div></div></div>
-  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-3"><div class="text-body-secondary small">Sincronizaron en 24 h</div><div class="h4 mb-0">{{ resumen.activos_24h }}</div></div></div></div>
-  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-3"><div class="text-body-secondary small">Envíos recibidos (24 h)</div><div class="h4 mb-0">{{ actividad.sincronizaciones_24h }}</div></div></div></div>
-  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-3"><div class="text-body-secondary small">Alertas nuevas (24 h)</div><div class="h4 mb-0">{{ actividad.alertas_24h }}</div></div></div></div>
-  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-3"><div class="text-body-secondary small">Críticas (24 h)</div><div class="h4 mb-0">{{ actividad.criticas_24h }}</div></div></div></div>
+<div class="encabezado-pagina">
+  <div class="d-flex align-items-center gap-3 min-w-0">
+    <span class="icono-encabezado"><span class="material-symbols-rounded" aria-hidden="true">space_dashboard</span></span>
+    <div class="min-w-0">
+      <h1 class="h3 mb-0">Gestión</h1>
+      <p class="text-body-secondary mb-0">Sesión de {{ user.nombre_completo }}.</p>
+    </div>
+  </div>
 </div>
 
-<div class="list-group">
-  <a class="list-group-item list-group-item-action" href="{% url 'gestion:dispositivos' %}">Dispositivos</a>
-  <a class="list-group-item list-group-item-action" href="{% url 'gestion:clientes' %}">Clientes</a>
+<h2 class="etiqueta-seccion">Dispositivos</h2>
+<div class="row g-3 mb-4 rejilla-animada">
+  <div class="col-6 col-md-3">{% include "components/kpi.html" with etiqueta="Dispositivos" valor=resumen.total icono="memory" %}</div>
+  <div class="col-6 col-md-3">{% include "components/kpi.html" with etiqueta="Vinculados" valor=resumen.vinculados icono="link" %}</div>
+  <div class="col-6 col-md-3">{% include "components/kpi.html" with etiqueta="Bloqueados" valor=resumen.bloqueados icono="block" tono="ok" aviso_si=resumen.bloqueados %}</div>
+  <div class="col-6 col-md-3">{% include "components/kpi.html" with etiqueta="Sincronizaron en 24 h" valor=resumen.activos_24h icono="sync" %}</div>
+</div>
+
+<h2 class="etiqueta-seccion">Actividad de las últimas 24 horas</h2>
+<div class="row g-3 mb-4 rejilla-animada">
+  <div class="col-6 col-md-4">{% include "components/kpi.html" with etiqueta="Envíos recibidos (24 h)" valor=actividad.sincronizaciones_24h icono="cloud_upload" %}</div>
+  <div class="col-6 col-md-4">{% include "components/kpi.html" with etiqueta="Alertas nuevas (24 h)" valor=actividad.alertas_24h icono="notifications" %}</div>
+  <div class="col-12 col-md-4">{% include "components/kpi.html" with etiqueta="Críticas (24 h)" valor=actividad.criticas_24h icono="error" tono="ok" peligro_si=actividad.criticas_24h %}</div>
+</div>
+
+<h2 class="etiqueta-seccion">Accesos</h2>
+<div class="row g-3 rejilla-animada">
+  <div class="col-md-6 col-xl-4"><a class="card tarjeta-acceso h-100" href="{% url 'gestion:dispositivos' %}"><span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">memory</span></span><span><strong>Dispositivos</strong><small>Estado, bloqueo y actividad de cada tarjeta.</small></span></a></div>
+  <div class="col-md-6 col-xl-4"><a class="card tarjeta-acceso h-100" href="{% url 'gestion:clientes' %}"><span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">groups</span></span><span><strong>Clientes</strong><small>Cuentas, vehículos y suspensiones.</small></span></a></div>
   {% if es_administrador %}
-    <a class="list-group-item list-group-item-action" href="{% url 'gestion:lotes' %}">Lotes de tarjetas</a>
-    <a class="list-group-item list-group-item-action" href="{% url 'gestion:empleados' %}">Empleados</a>
-    <a class="list-group-item list-group-item-action" href="{% url 'gestion:auditoria' %}">Auditoría</a>
-    <a class="list-group-item list-group-item-action" href="{% url 'gestion:configuracion' %}">Configuración de la plataforma</a>
+  <div class="col-md-6 col-xl-4"><a class="card tarjeta-acceso h-100" href="{% url 'gestion:lotes' %}"><span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">inventory_2</span></span><span><strong>Lotes de tarjetas</strong><small>Genera tarjetas con su serial y su código.</small></span></a></div>
+  <div class="col-md-6 col-xl-4"><a class="card tarjeta-acceso h-100" href="{% url 'gestion:empleados' %}"><span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">badge</span></span><span><strong>Empleados</strong><small>Operadores y administradores.</small></span></a></div>
+  <div class="col-md-6 col-xl-4"><a class="card tarjeta-acceso h-100" href="{% url 'gestion:auditoria' %}"><span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">history</span></span><span><strong>Auditoría</strong><small>Quién hizo qué y cuándo.</small></span></a></div>
+  <div class="col-md-6 col-xl-4"><a class="card tarjeta-acceso h-100" href="{% url 'gestion:configuracion' %}"><span class="icono-burbuja"><span class="material-symbols-rounded" aria-hidden="true">tune</span></span><span><strong>Configuración de la plataforma</strong><small>Datos de contacto, límites e imágenes.</small></span></a></div>
   {% endif %}
 </div>
 {% endblock %}

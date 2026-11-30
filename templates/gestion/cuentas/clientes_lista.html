@@ -1,47 +1,52 @@
 {% extends "layouts/panel.html" %}
+{% load ui %}
 
 {% block titulo %}Clientes · {{ nombre_plataforma }}{% endblock %}
 
 {% block contenido %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="h3 mb-0">Clientes</h1>
-  <a class="btn btn-outline-primary btn-sm" href="{% url 'gestion:panel' %}">Volver a gestión</a>
+<a class="volver btn btn-link btn-sm px-0" href="{% url 'gestion:panel' %}"><span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>Volver a gestión</a>
+<div class="encabezado-pagina">
+  <div class="d-flex align-items-center gap-3 min-w-0">
+    <span class="icono-encabezado"><span class="material-symbols-rounded" aria-hidden="true">groups</span></span>
+    <div class="min-w-0">
+      <h1 class="h3 mb-0">Clientes</h1>
+      <p class="text-body-secondary mb-0">Cuentas de los dueños de vehículos.</p>
+    </div>
+  </div>
 </div>
 
 <div class="row g-3 mb-4">
-  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-3"><div class="text-body-secondary small">Total</div><div class="h4 mb-0">{{ resumen.total }}</div></div></div></div>
-  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-3"><div class="text-body-secondary small">Activos</div><div class="h4 mb-0">{{ resumen.activos }}</div></div></div></div>
-  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-3"><div class="text-body-secondary small">Suspendidos</div><div class="h4 mb-0">{{ resumen.suspendidos }}</div></div></div></div>
-  <div class="col-6 col-md-3"><div class="card"><div class="card-body py-3"><div class="text-body-secondary small">Pendientes de verificar</div><div class="h4 mb-0">{{ resumen.pendientes }}</div></div></div></div>
+  <div class="col-6 col-md-3">{% include "components/kpi.html" with etiqueta="Total" valor=resumen.total icono="groups" %}</div>
+  <div class="col-6 col-md-3">{% include "components/kpi.html" with etiqueta="Activos" valor=resumen.activos icono="verified_user" tono="ok" %}</div>
+  <div class="col-6 col-md-3">{% include "components/kpi.html" with etiqueta="Suspendidos" valor=resumen.suspendidos icono="person_off" tono="ok" peligro_si=resumen.suspendidos %}</div>
+  <div class="col-6 col-md-3">{% include "components/kpi.html" with etiqueta="Pendientes de verificar" valor=resumen.pendientes icono="mark_email_unread" tono="ok" aviso_si=resumen.pendientes %}</div>
 </div>
 
 <form method="get" class="card card-body mb-3">
   <div class="row g-2 align-items-end">
     <div class="col-md-6"><label class="form-label" for="{{ filtro.q.id_for_label }}">Buscar</label>{{ filtro.q }}</div>
     <div class="col-md-4"><label class="form-label" for="{{ filtro.estado.id_for_label }}">Estado</label>{{ filtro.estado }}</div>
-    <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit">Filtrar</button></div>
+    <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit"><span class="material-symbols-rounded" aria-hidden="true">filter_list</span>Filtrar</button></div>
   </div>
 </form>
 
-<div class="card">
-  <div class="table-responsive">
-    <table class="table table-hover align-middle mb-0">
-      <thead><tr><th>Cliente</th><th>Estado</th><th class="text-end">Dispositivos</th><th>Registro</th><th></th></tr></thead>
-      <tbody>
-      {% for c in pagina %}
-        <tr>
-          <td>{{ c.nombre_visible }}<div class="small text-body-secondary">{{ c.correo }}</div></td>
-          <td>{% include "components/estado_cuenta.html" with usuario=c.usuario %}</td>
-          <td class="text-end">{{ c.num_dispositivos }}</td>
-          <td>{{ c.creado_en|date:"d/m/Y" }}</td>
-          <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'gestion:cliente_detalle' c.pk %}">Ver</a></td>
-        </tr>
-      {% empty %}
-        <tr><td colspan="5" class="text-center text-body-secondary py-4">No hay clientes con ese filtro.</td></tr>
-      {% endfor %}
-      </tbody>
-    </table>
-  </div>
+<div class="table-responsive">
+  <table class="table table-hover align-middle mb-0 tabla-acciones">
+    <thead><tr><th>Cliente</th><th>Estado</th><th class="text-end">Dispositivos</th><th>Registro</th><th></th></tr></thead>
+    <tbody>
+    {% for c in pagina %}
+      <tr>
+        <td><div class="celda-persona"><span class="avatar-chico" aria-hidden="true">{{ c.nombre_visible|inicial }}</span><div>{{ c.nombre_visible }}<div class="small text-body-secondary">{{ c.correo }}</div></div></div></td>
+        <td>{% include "components/estado_cuenta.html" with usuario=c.usuario %}</td>
+        <td class="text-end">{{ c.num_dispositivos }}</td>
+        <td>{{ c.creado_en|date:"d/m/Y" }}</td>
+        <td><a class="btn btn-sm btn-outline-primary" href="{% url 'gestion:cliente_detalle' c.pk %}"><span class="material-symbols-rounded" aria-hidden="true">visibility</span>Ver</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="celda-vacia">{% include "components/estado_vacio.html" with icono="person_search" mensaje="No hay clientes con ese filtro." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
 </div>
 <div class="mt-3">{% include "components/paginacion.html" %}</div>
 {% endblock %}
