@@ -1,0 +1,91 @@
+{% load correo_ui %}{% marca as nombre_marca %}{% contacto as correo_ayuda %}<!doctype html>
+<html lang="es" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>{% block asunto %}{{ nombre_marca }}{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 0; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+  table { border-collapse: collapse; }
+  img { border: 0; }
+  a { color: #0F4C81; }
+  @media only screen and (max-width: 620px) {
+    .contenedor { width: 100% !important; }
+    .pad { padding: 24px 20px !important; }
+    .cabecera-pad { padding: 18px 20px !important; }
+    .etiqueta { display: none !important; }
+    .titulo { font-size: 22px !important; line-height: 28px !important; }
+    .btn-td { display: block !important; width: 100% !important; text-align: center !important; }
+    .btn-a { display: block !important; }
+  }
+  @media (prefers-color-scheme: dark) {
+    body, .fondo { background-color: #08131F !important; }
+    .cabecera { background-color: #163A60 !important; }
+    .marca { color: #FFFFFF !important; }
+    .etiqueta { color: #D2E6FB !important; }
+    .tarjeta { background-color: #0F1E2E !important; border-color: #26405B !important; }
+    .titulo, .texto, .dato-valor { color: #E6F0FA !important; }
+    .suave, .pie, .pie a, .dato-nombre { color: #9FB5CB !important; }
+    .caja { background-color: #132538 !important; }
+    .linea { border-color: #26405B !important; }
+    .btn-td { background-color: #6FA8E8 !important; }
+    .btn-a { color: #06243F !important; }
+    .enlace { color: #6FA8E8 !important; }
+    .chip-critico { background-color: #4A1F1C !important; color: #F2B8B5 !important; }
+    .chip-aviso { background-color: #3F3411 !important; color: #FFD54F !important; }
+    .chip-info { background-color: #0F3640 !important; color: #7FD3E6 !important; }
+    .caja-critico { border-left-color: #F2B8B5 !important; }
+    .caja-aviso { border-left-color: #FFD54F !important; }
+    .caja-info { border-left-color: #7FD3E6 !important; }
+    .alerta-seg { background-color: #3F3411 !important; color: #FFD54F !important; }
+  }
+</style>
+</head>
+<body class="fondo" style="margin:0;padding:0;background-color:#F4F8FC;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;color:#F4F8FC;">{% block previa %}{% endblock %}</div>
+<table role="presentation" class="fondo" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F4F8FC" style="background-color:#F4F8FC;">
+  <tr>
+    <td align="center" style="padding:28px 12px;">
+      <table role="presentation" class="contenedor" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
+        <tr>
+          <td class="cabecera cabecera-pad" bgcolor="#0F4C81" style="background-color:#0F4C81;border-radius:16px 16px 0 0;padding:22px 32px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td class="marca" style="font-family:'Exo 2','Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:26px;line-height:30px;font-weight:700;letter-spacing:0.3px;color:#FFFFFF;">{{ nombre_marca }}</td>
+                <td class="etiqueta" align="right" style="font-family:'Exo 2','Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:#D9E8F8;">{% block etiqueta %}{% endblock %}</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="font-size:0;line-height:0;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td width="60%" height="4" bgcolor="#3A82F6" style="background-color:#3A82F6;height:4px;font-size:0;line-height:0;">&nbsp;</td>
+                <td width="25%" height="4" bgcolor="#9CC3F8" style="background-color:#9CC3F8;height:4px;font-size:0;line-height:0;">&nbsp;</td>
+                <td width="15%" height="4" bgcolor="#D9E8F8" style="background-color:#D9E8F8;height:4px;font-size:0;line-height:0;">&nbsp;</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td class="tarjeta pad" bgcolor="#FFFFFF" style="background-color:#FFFFFF;border:1px solid #D3E1F0;border-top:0;border-radius:0 0 16px 16px;padding:32px;font-family:'Exo 2','Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0A2540;">
+{% block contenido %}{% endblock %}
+          </td>
+        </tr>
+        <tr>
+          <td class="pie" align="center" style="padding:20px 16px 0;font-family:'Exo 2','Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#506B87;">
+{% block pie %}{% endblock %}
+            <p style="margin:0;">Mensaje automático de {{ nombre_marca }}.{% if correo_ayuda %} ¿Necesitas ayuda? Escríbenos a <a href="mailto:{{ correo_ayuda }}" style="color:#506B87;">{{ correo_ayuda }}</a>.{% endif %}</p>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

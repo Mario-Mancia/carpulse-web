@@ -1,0 +1,15 @@
+{% if timestamp or ip %}
+<table role="presentation" class="caja" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F4F8FC" style="margin:20px 0 0;background-color:#F4F8FC;border-radius:12px;">
+  <tr>
+    <td style="padding:16px 20px;font-size:14px;line-height:22px;">
+      {% if timestamp %}<span class="dato-nombre" style="color:#506B87;">Fecha y hora:</span> <span class="dato-valor" style="color:#0A2540;font-weight:600;">{{ timestamp|date:"d/m/Y H:i" }}</span><br>{% endif %}
+      {% if ip %}<span class="dato-nombre" style="color:#506B87;">Dirección IP:</span> <span class="dato-valor" style="color:#0A2540;font-weight:600;">{{ ip }}</span>{% endif %}
+    </td>
+  </tr>
+</table>
+{% endif %}
+<table role="presentation" class="alerta-seg" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFF4CC" style="margin:20px 0 0;background-color:#FFF4CC;border-radius:12px;">
+  <tr>
+    <td style="padding:14px 20px;font-size:14px;line-height:22px;color:#5C4500;">Si no fuiste tú, restablece tu contraseña de inmediato y avísanos para revisar tu cuenta.</td>
+  </tr>
+</table>

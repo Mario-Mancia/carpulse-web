@@ -1,16 +1,24 @@
-<!doctype html>
-<html lang="es">
-<body style="margin:0;padding:24px;background:#f4f8fc;font-family:Arial,Helvetica,sans-serif;color:#0a2540;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:12px;border:1px solid #d3e1f0;">
-    <tr><td style="padding:20px 24px;background:#0f4c81;border-radius:12px 12px 0 0;color:#ffffff;font-size:18px;font-weight:bold;">{{ nombre_plataforma }}</td></tr>
-    <tr><td style="padding:24px;">
-      <p style="margin:0 0 12px;">Hola {{ usuario.nombres }},</p>
-      <h1 style="margin:0 0 8px;font-size:18px;">{{ notificacion.titulo }}</h1>
-      {% if notificacion.mensaje %}<p style="margin:0 0 16px;color:#506b87;">{{ notificacion.mensaje }}</p>{% endif %}
-      {% if direccion %}<p style="margin:0 0 16px;"><a href="{{ direccion }}" style="display:inline-block;padding:10px 18px;background:#3a82f6;color:#ffffff;text-decoration:none;border-radius:8px;">Ver el detalle</a></p>
-      {% else %}<p style="margin:0 0 16px;">Ingresa a {{ nombre_plataforma }} para ver el detalle.</p>{% endif %}
-      <p style="margin:0;font-size:12px;color:#506b87;">Recibes este correo porque tienes activados los avisos por correo. Puedes desactivarlos en Ajustes.</p>
-    </td></tr>
-  </table>
-</body>
-</html>
+{% extends "correo/base.html" %}{% load correo_ui %}
+{% block asunto %}{{ notificacion.titulo }}{% endblock %}
+{% block previa %}{{ notificacion.titulo }}{% if notificacion.mensaje %}. {{ notificacion.mensaje }}{% endif %}{% endblock %}
+{% block etiqueta %}{{ notificacion.get_tipo_display }}{% endblock %}
+{% block contenido %}{% marca as nombre_marca %}
+            <p style="margin:0 0 16px;">
+              <span class="chip-{{ notificacion.nivel }}" style="display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;line-height:16px;font-weight:700;letter-spacing:0.4px;text-transform:uppercase;{% if notificacion.nivel == "critico" %}background-color:#F9DEDC;color:#B3261E;{% elif notificacion.nivel == "aviso" %}background-color:#FFF4CC;color:#7A5B00;{% else %}background-color:#D7F0F5;color:#0B7285;{% endif %}">{{ notificacion.get_nivel_display }}</span>
+            </p>
+            <p class="texto" style="margin:0 0 8px;font-size:16px;line-height:24px;color:#0A2540;">Hola {{ usuario.nombres }},</p>
+            <p class="suave" style="margin:0 0 20px;font-size:16px;line-height:24px;color:#506B87;">{% if notificacion.nivel == "critico" %}Este aviso necesita tu atención lo antes posible.{% elif notificacion.nivel == "aviso" %}Te avisamos para que lo tengas presente.{% else %}Te compartimos esta novedad.{% endif %}</p>
+            <table role="presentation" class="caja caja-{{ notificacion.nivel }}" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F4F8FC" style="background-color:#F4F8FC;border-radius:12px;border-left:4px solid {% if notificacion.nivel == "critico" %}#B3261E{% elif notificacion.nivel == "aviso" %}#C79A00{% else %}#0B7285{% endif %};">
+              <tr>
+                <td style="padding:18px 20px;">
+                  <h1 class="titulo" style="margin:0;font-family:'Exo 2','Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:22px;line-height:28px;font-weight:700;color:#0A2540;">{{ notificacion.titulo }}</h1>
+                  {% if notificacion.mensaje %}<p class="texto" style="margin:8px 0 0;font-size:16px;line-height:24px;color:#0A2540;">{{ notificacion.mensaje }}</p>{% endif %}
+                  <p class="suave" style="margin:12px 0 0;font-size:13px;line-height:18px;color:#506B87;">{{ notificacion.creada_en|date:"d/m/Y H:i" }}</p>
+                </td>
+              </tr>
+            </table>
+{% if direccion %}{% with url=direccion texto="Ver el detalle" %}{% include "correo/_boton.html" %}{% endwith %}{% else %}            <p class="texto" style="margin:24px 0 0;font-size:16px;line-height:24px;color:#0A2540;">Ingresa a {{ nombre_marca }} para ver el detalle.</p>
+{% endif %}
+            <hr class="linea" style="border:0;border-top:1px solid #D3E1F0;margin:28px 0 16px;">
+            <p class="suave" style="margin:0;font-size:12px;line-height:18px;color:#506B87;">Recibes este correo porque tienes activados los avisos por correo. Puedes desactivarlos en Ajustes.</p>
+{% endblock %}

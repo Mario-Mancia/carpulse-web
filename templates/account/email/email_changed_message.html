@@ -1,0 +1,10 @@
+{% extends "correo/base.html" %}{% load correo_ui %}
+{% block asunto %}Cambió el correo de tu cuenta{% endblock %}
+{% block previa %}El correo principal de tu cuenta fue modificado.{% endblock %}
+{% block etiqueta %}Seguridad{% endblock %}
+{% block contenido %}{% marca as nombre_marca %}
+            <h1 class="titulo" style="margin:0 0 16px;font-family:'Exo 2','Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:26px;line-height:32px;font-weight:700;color:#0A2540;">Cambió el correo de tu cuenta</h1>
+            <p class="texto" style="margin:0 0 12px;font-size:16px;line-height:24px;color:#0A2540;">{% if user.nombres %}Hola {{ user.nombres }},{% else %}Hola,{% endif %}</p>
+            <p class="texto" style="margin:0;font-size:16px;line-height:24px;color:#0A2540;">El correo principal de tu cuenta de {{ nombre_marca }} fue modificado.</p>
+{% include "correo/_seguridad.html" %}
+{% endblock %}

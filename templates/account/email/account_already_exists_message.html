@@ -1,0 +1,12 @@
+{% extends "correo/base.html" %}{% load correo_ui %}
+{% block asunto %}Ya tienes una cuenta{% endblock %}
+{% block previa %}Ya existe una cuenta con este correo.{% endblock %}
+{% block etiqueta %}Seguridad{% endblock %}
+{% block contenido %}{% marca as nombre_marca %}
+            <h1 class="titulo" style="margin:0 0 16px;font-family:'Exo 2','Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:26px;line-height:32px;font-weight:700;color:#0A2540;">Ya tienes una cuenta</h1>
+            <p class="texto" style="margin:0;font-size:16px;line-height:24px;color:#0A2540;">Alguien intentó registrarse con esta dirección de correo, pero ya existe una cuenta de {{ nombre_marca }} con ella.</p>
+{% if password_reset_url %}            <p class="texto" style="margin:16px 0 0;font-size:16px;line-height:24px;color:#0A2540;">Si fuiste tú y olvidaste tu contraseña, puedes restablecerla.</p>
+{% with url=password_reset_url texto="Restablecer contraseña" %}{% include "correo/_boton.html" %}{% endwith %}{% endif %}
+            <hr class="linea" style="border:0;border-top:1px solid #D3E1F0;margin:28px 0 16px;">
+            <p class="suave" style="margin:0;font-size:12px;line-height:18px;color:#506B87;">Si no fuiste tú, ignora este mensaje: tu cuenta sigue como estaba.</p>
+{% endblock %}

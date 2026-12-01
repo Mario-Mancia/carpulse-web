@@ -1,0 +1,4 @@
+{% load correo_ui %}{% autoescape off %}{% marca as nombre_marca %}{% block content %}{% endblock content %}
+
+Gracias por usar {{ nombre_marca }}.
+{% endautoescape %}

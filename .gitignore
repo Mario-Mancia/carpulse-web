@@ -33,3 +33,7 @@ media/temp/*
 .carpulse-fase9-5
 .carpulse-fase10
 # <<< carpulse
+/.respaldo
+.carpulse-parche-correos
+TASKLIST_PARCHE_CORREOS.txt
+/previas
